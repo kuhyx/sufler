@@ -1,0 +1,26 @@
+# Long words that the README of sufler needs (see ~/src/utils/plain_docs).
+lang: en
+terms:
+  cue:
+    forms: [cue, cues]
+    means: A cue holds the line that comes just before your line.
+  contract:
+    forms: [contract, contracts]
+    means: The data contract sets the shape of the data that the app keeps.
+names:
+  Polish: Folks in Poland speak Polish.
+  Poland: Poland has its own tongue.
+  Anki: Anki shows you cards and tests what you know.
+  Docs: Google Docs lets you write a doc on the web.
+  Chrome: Chrome shows web sites on your PC.
+  CPU: The CPU runs the main code of the PC.
+  GPU: The GPU draws the screen and does fast math.
+  Chatterbox: Chatterbox Multilingual makes a voice from text.
+  Multilingual: Chatterbox Multilingual knows a lot of tongues.
+  MIT: The MIT terms let you use and share the code.
+  ONNX: An ONNX file holds a model in a form that each tool can read.
+  MKL: MKL gives fast math code for the CPU.
+  OS: The OS runs the base code of the phone or the PC.
+  Vulkan: Vulkan lets code talk to the GPU.
+  CUDA: CUDA lets code run on a GPU from one firm.
+  Arch: Arch Linux gives you a lean base that you build on.
