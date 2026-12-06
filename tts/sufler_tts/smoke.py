@@ -1,17 +1,17 @@
-"""GPU smoke test: the real engine child behind the HTTP API, end to end.
+"""Smoke test: the real engine child behind the HTTP API, end to end.
 
     python -m sufler_tts.smoke [PORT]     # default 8799; ~40 s incl. model load
 
 Renders 5 synthetic Polish lines through POST /render exactly as the app
 does, checks the pack, waits for the idle unload and confirms the engine
-child left the GPU, then re-renders from cache. Exit 0 when all hold.
+child exited (its memory freed), then re-renders from cache. Exit 0 when all
+hold.
 """
 
 from __future__ import annotations
 
 import io
 import json
-import subprocess
 import sys
 import tempfile
 import threading
@@ -56,28 +56,19 @@ SCRIPT: dict[str, Any] = {
 }
 
 
-def gpu_apps() -> str:
-    """Compute processes on the GPU, per nvidia-smi."""
-    query = ["--query-compute-apps=pid,used_memory", "--format=csv,noheader"]
-    out = subprocess.run(
-        ["nvidia-smi", *query], capture_output=True, text=True, check=False
-    )
-    return out.stdout.strip()
-
-
 def _get(url: str) -> Any:
     with urllib.request.urlopen(url, timeout=10) as r:
         return json.loads(r.read())
 
 
-def _render(base: str) -> tuple[dict[str, Any], str]:
+def _render(base: str, engine: ProcessEngine) -> tuple[dict[str, Any], bool]:
     body = json.dumps(SCRIPT).encode()
     req = urllib.request.Request(f"{base}/render", body, method="POST")
     with urllib.request.urlopen(req, timeout=10) as r:
         job_id = json.loads(r.read())["jobId"]
-    seen = ""
+    seen = False
     while (job := _get(f"{base}/jobs/{job_id}"))["state"] not in {"done", "error"}:
-        seen = gpu_apps() or seen
+        seen = engine.loaded or seen
         time.sleep(0.5)
     return job, seen
 
@@ -94,20 +85,21 @@ def main(port: int = 8799) -> int:
     try:
         print("health", _get(f"{base}/health"))
         start = time.monotonic()
-        job, apps = _render(base)
-        print(f"job {job} in {time.monotonic() - start:.1f}s; gpu during: {apps}")
+        job, child = _render(base, engine)
+        took = time.monotonic() - start
+        print(f"job {job} in {took:.1f}s; engine child seen: {child}")
         with urllib.request.urlopen(f"{base}/packs/smoke.zip", timeout=10) as r:
             pack = zipfile.ZipFile(io.BytesIO(r.read()))
         print("manifest", pack.read("manifest.json").decode())
         heads = {n: read_opus_head(pack.read(n)) for n in pack.namelist()[1:]}
         print("opus (channels, rate)", sorted(set(heads.values())), len(heads))
         idle_at = time.monotonic()
-        while (left := gpu_apps()) and time.monotonic() - idle_at < 20:
+        while (left := engine.loaded) and time.monotonic() - idle_at < 20:
             time.sleep(0.5)  # idle_s=4 + reaper tick + child teardown
         freed = time.monotonic() - idle_at
-        print(f"GPU freed {freed:.1f}s after the job (idle 4s): apps={left!r}")
+        print(f"engine child gone {freed:.1f}s after the job (idle 4s): {not left}")
         start = time.monotonic()
-        again, _ = _render(base)
+        again, _ = _render(base, engine)
         print(f"cached re-render {time.monotonic() - start:.2f}s {again}")
         ok = job["state"] == "done" and len(heads) == len(LINES) and not left
         return 0 if ok and set(heads.values()) == {(1, 24000)} else 1

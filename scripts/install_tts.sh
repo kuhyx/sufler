@@ -3,7 +3,7 @@
 # ============================================================================
 # Install the sufler voice service (tts/): Python 3.14 venv from uv.lock,
 # whisper.cpp with its Vulkan backend (speech-to-text on the GPU, no CUDA),
-# Chatterbox Multilingual weights, the whisper.cpp model, Polish Piper voices
+# Chatterbox Multilingual ONNX graphs, the whisper.cpp model, Polish Piper voices
 # and the synthetic voice prompts built from them, then links systemd/sufler-tts.service into the
 # systemd --user unit dir and reloads it. Idempotent: re-running only fills
 # what is missing; downloads resume and are sha256-verified. User-level only.
@@ -83,7 +83,7 @@ main() {
     ensure_whisper_cpp
     log "syncing venv from uv.lock"
     uv sync --locked --directory "$TTS"
-    log "fetching Chatterbox weights (~3.2 GB on first run; resumes)"
+    log "fetching Chatterbox ONNX graphs (~3.3 GB on first run; resumes)"
     python_step sufler_tts.fetch_assets weights
     log "fetching whisper.cpp large-v3-turbo + VAD (~1.6 GB on first run)"
     python_step sufler_tts.fetch_assets whisper

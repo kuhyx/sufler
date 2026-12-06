@@ -1,7 +1,7 @@
 """Are the bank voices distinguishable? Pitch and speaker-embedding evidence.
 
 A voice passes when its median F0 is >= 2 semitones from every other voice,
-OR its speaker embedding (Chatterbox's own voice encoder, unit norm) is
+OR its speaker embedding (S3Gen's CAMPPlus x-vector, unit norm) is
 farther from its nearest neighbour than *any* voice is from itself across two
 different sentences. That second bar is self-calibrating: "another voice is
 less alike than the same voice saying something else".

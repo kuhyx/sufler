@@ -29,11 +29,11 @@ def test_weights_are_pinned_and_land_in_the_weights_dir(
 ) -> None:
     calls = _record(monkeypatch)
     fetch_assets.fetch_weights([])
-    assert {d.name for _, d, _ in calls} == set(fetch_assets.WEIGHTS)
-    for url, dest, sha in calls:
+    names = [d.relative_to(assets.WEIGHTS).as_posix() for _, d, _ in calls]
+    assert set(names) == set(fetch_assets.WEIGHTS)
+    for (url, _, sha), name in zip(calls, names, strict=True):
         assert PINNED.match(url), url
-        assert url.endswith("/" + dest.name)
-        assert dest.parent == assets.WEIGHTS
+        assert url.endswith("/" + name)
         assert SHA256.match(sha)
 
 

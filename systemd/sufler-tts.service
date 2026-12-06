@@ -11,11 +11,10 @@ After=network.target
 Type=simple
 WorkingDirectory=%h/src/sufler/tts
 ExecStart=%h/src/sufler/tts/.venv/bin/python -m sufler_tts
-# Weights live in ~/.local/share/sufler/chatterbox/<revision> (install_tts.sh);
-# the hub stays offline so nothing in chatterbox reaches the network at runtime.
-Environment=HF_HUB_OFFLINE=1
+# ONNX graphs live in ~/.local/share/sufler/chatterbox-onnx/<revision>
+# (install_tts.sh); nothing reaches the network at runtime.
 Environment=PYTHONUNBUFFERED=1
-# CPU renders yield to the desktop and games.
+# CPU renders (onnxruntime, all cores) yield to the desktop and games.
 Nice=10
 Restart=on-failure
 RestartSec=5

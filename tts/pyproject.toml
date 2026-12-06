@@ -3,27 +3,17 @@ name = "sufler-tts"
 version = "0.1.0"
 description = "Local Chatterbox Multilingual voice service for sufler"
 requires-python = ">=3.14"
+# No torch: every x86_64 torch wheel statically links Intel MKL (proprietary).
+# Chatterbox runs as ONNX graphs on onnxruntime's MLAS CPU kernels (MIT);
+# renders are batched and cached, so CPU speed is enough.
 dependencies = [
-  "chatterbox-tts==0.1.7",
   # The relay's Firebase session, device id and e2e key (relay/), tutor's pin.
   "crdt-sync @ git+https://github.com/kuhyx/utils@crdt-sync-v0.11.1#subdirectory=crdt-sync",
-  "librosa==0.11.0",
+  "librosa==1.0.1",
   "numpy==2.5.5",
-  "torch==2.15.0",
-  # From the CPU index only: the PyPI wheel links libtorch_cuda.so/libcudart.
-  "torchaudio==2.11.1",
+  "onnxruntime==1.32.0",
+  "tokenizers==0.23.3",
 ]
-
-# CPU-only torch: the PyPI wheels pull ~3 GB of proprietary nvidia-*/cuda-*
-# wheels (FOSS audit). Renders are batched and cached, so CPU speed is enough.
-[[tool.uv.index]]
-name = "pytorch-cpu"
-url = "https://download.pytorch.org/whl/cpu"
-explicit = true
-
-[tool.uv.sources]
-torch = { index = "pytorch-cpu" }
-torchaudio = { index = "pytorch-cpu" }
 
 [dependency-groups]
 dev = ["mypy==2.4.1", "pytest==9.2.0", "ruff==0.17.6"]
@@ -50,6 +40,12 @@ python_version = "3.14"
 # crdt-sync ships no py.typed: its names are Any here, checked in its own repo.
 [[tool.mypy.overrides]]
 module = ["crdt_sync", "crdt_sync.*"]
+ignore_missing_imports = true
+follow_imports = "skip"
+
+# onnxruntime ships no py.typed: sessions are Any; chatterbox_engine wraps them.
+[[tool.mypy.overrides]]
+module = ["onnxruntime", "onnxruntime.*"]
 ignore_missing_imports = true
 follow_imports = "skip"
 

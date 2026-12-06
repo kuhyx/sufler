@@ -34,18 +34,37 @@ from sufler_tts.voices import BANK
 
 HF = "https://huggingface.co"
 # name -> sha256 at CHATTERBOX_REVISION (the LFS oid, or the hash of the blob).
+# The fp32 language model: q4/fp16 variants trade quality for speed. 3.3 GB.
 WEIGHTS = {
-    "ve.pt": "4b16d836bc598509860f6fa068165a8bb5e9ac84f05582dfcf278a5a372879f1",
-    "t3_mtl23ls_v2.safetensors": (
-        "b1237586127ce98e7800a68e49938eb5092846862aabcb6e17b2fda7889a6c75"
+    "tokenizer.json": (
+        "29d48c4a178f6af3ad5130097c34744639e9294847b38a7b912c8c68027cb819"
     ),
-    "s3gen.pt": "9b9ff07e60b20c136e2b1b3d7563a24604e8d2c4c267888d1ee929dd0151d2a3",
-    "grapheme_mtl_merged_expanded_v1.json": (
-        "69632f47220a788a52ce2661d096453c5655e9bf25289d89a8d832c46ee07dbf"
+    "default_voice.wav": (
+        "3ebc531cdaba358a327099c1c4f0448026719957bcf4d8e9868767f227e02f4e"
     ),
-    "conds.pt": "6552d70568833628ba019c6b03459e77fe71ca197d5c560cef9411bee9d87f4e",
-    "Cangjie5_TC.json": (
-        "7073fd9de919443ae88e0bd2449917a65fe54898a4413ed1edcc4b67f28bce8c"
+    "onnx/speech_encoder.onnx": (
+        "8f1c8a0f89b77bf9cd5dd8f2e034eb2c79dc00fe70d41196b28c257643b00ccb"
+    ),
+    "onnx/speech_encoder.onnx_data": (
+        "92f8f290fc9720e169bc2412c507209e20b03f6564bc3243739e25c56f7dfb8f"
+    ),
+    "onnx/embed_tokens.onnx": (
+        "f785819ca4f6271262d5bb8971d62796c3a909e3b031982c113dbe83a4c3b854"
+    ),
+    "onnx/embed_tokens.onnx_data": (
+        "2a15f7dd73b2ee47f6edf87740324011594b5a528ed6471ae55e327ed6cad68c"
+    ),
+    "onnx/language_model.onnx": (
+        "861a34585605e8ad671051788afc495dcbeaee833a41523a1b33aded9c3babc7"
+    ),
+    "onnx/language_model.onnx_data": (
+        "b3556d41085196c122b7197e4d44ec4475b6d7cfe0971a70faa95caa38ad787a"
+    ),
+    "onnx/conditional_decoder.onnx": (
+        "1656d0d31332bae1854839959a3139300ebb67c178651dfa3f8c5fbfa5351351"
+    ),
+    "onnx/conditional_decoder.onnx_data": (
+        "51d58345a272747665ec9d5bb61e01835258a940e321a288582ac4c18cf01b5a"
     ),
 }
 # whisper.cpp files: name -> (repo@revision, sha256 of the bytes). 1.6 GB.
@@ -91,7 +110,7 @@ PROMPT_TEXT = (
 
 
 def fetch_weights(files: list[str]) -> None:
-    """Download Chatterbox Multilingual weights into `assets.WEIGHTS`."""
+    """Download the Chatterbox Multilingual ONNX graphs into `assets.WEIGHTS`."""
     base = f"{HF}/{CHATTERBOX_REPO}/resolve/{CHATTERBOX_REVISION}"
     for name in files or list(WEIGHTS):
         dest = WEIGHTS_DIR / name

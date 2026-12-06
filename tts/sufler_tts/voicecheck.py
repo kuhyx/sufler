@@ -1,4 +1,4 @@
-"""Model checks: voice samples + distinctness, and real-time factor (+ VRAM on CUDA).
+"""Model checks: voice samples + distinctness, and real-time factor (CPU).
 
     python -m sufler_tts.voicecheck render f1 f2 ...   # samples + measurements
     python -m sufler_tts.voicecheck report             # exit 1 if not distinct
@@ -22,6 +22,7 @@ from sufler_tts.assets import CHECKS, SAMPLES
 from sufler_tts.audio import decode, encode
 from sufler_tts.chatterbox_engine import ChatterboxEngine
 from sufler_tts.distinct import Record, distinctness, format_rows
+from sufler_tts.engine import SAMPLE_RATE
 from sufler_tts.voices import BANK, get_voice
 
 SENTENCES = (
@@ -39,7 +40,7 @@ RTF_LINES = (
 
 
 def _median_f0(wav16k: np.ndarray) -> float:
-    import librosa  # noqa: PLC0415 - Chatterbox's own pin; heavy import
+    import librosa  # noqa: PLC0415 - heavy import
 
     f0, _, _ = librosa.pyin(wav16k, fmin=50.0, fmax=600.0, sr=16_000)
     return float(np.nanmedian(f0))
@@ -60,7 +61,8 @@ def render(engine: ChatterboxEngine, voice_ids: list[str]) -> None:
             wav16k = decode(out)
             f0s.append(_median_f0(wav16k))
             if n < 2:  # two sentences give the intra-voice distance
-                embs.append(engine.speaker_embedding(wav16k).tolist())
+                wav24k = decode(out, SAMPLE_RATE)
+                embs.append(engine.speaker_embedding(wav24k).tolist())
         record = {"id": vid, "f0": f0s, "emb": embs}
         (CHECKS / f"{vid}.json").write_text(json.dumps(record))
         shown = "/".join(f"{f:.1f}" for f in f0s)
@@ -80,29 +82,17 @@ def load_records(root: Path = CHECKS) -> list[Record]:
 
 
 def rtf(engine: ChatterboxEngine) -> None:
-    """Render the five lines; print real-time factor and VRAM peaks."""
-    import torch  # noqa: PLC0415
-
+    """Render the five lines; print the real-time factor."""
     engine.synthesize("Rozgrzewka.", get_voice("m1"), 0)  # warm-up, not timed
-    cuda = engine.device == "cuda"  # the CPU torch build has no memory stats
-    if cuda:
-        torch.cuda.reset_peak_memory_stats()
     synth = audio_s = 0.0
     for vid, text in RTF_LINES:
         start = time.perf_counter()
         audio = engine.synthesize(text, get_voice(vid), 7)
         synth += time.perf_counter() - start
         audio_s += len(audio) / engine.sample_rate
-    gib = 2**30
-    vram = (
-        f" vram_peak_allocated={torch.cuda.max_memory_allocated() / gib:.2f}GiB"
-        f" vram_peak_reserved={torch.cuda.max_memory_reserved() / gib:.2f}GiB"
-        if cuda
-        else ""
-    )
     print(
         f"lines={len(RTF_LINES)} audio={audio_s:.1f}s synth={synth:.1f}s "
-        f"RTF={synth / audio_s:.2f} device={engine.device}{vram}"
+        f"RTF={synth / audio_s:.2f} device={engine.device}"
     )
 
 

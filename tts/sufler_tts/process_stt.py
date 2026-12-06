@@ -87,7 +87,7 @@ class ProcessTranscriber:
         return self._proc is not None and self._proc.is_alive()
 
     def _start(self) -> Connection:
-        ctx = mp.get_context("spawn")  # fork + CUDA is unsafe
+        ctx = mp.get_context("spawn")  # fork + threaded runtimes is unsafe
         parent, child = ctx.Pipe()
         proc = ctx.Process(target=serve, args=(child, self.factory), daemon=True)
         proc.start()

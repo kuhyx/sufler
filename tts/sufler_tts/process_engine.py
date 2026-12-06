@@ -1,8 +1,8 @@
 """Run the real engine in a child process that exits when idle.
 
-Freeing a model in-process (`del` + `torch.cuda.empty_cache()`) leaves the
-CUDA context resident (hundreds of MB). Ending the process is the only way
-to hand the whole GPU back to games, so the server never imports torch.
+Ending the process is the one sure way to hand all of a model's memory
+(GBs of ONNX weights and arenas) back to the desktop, so the server process
+never loads a model itself.
 """
 
 from __future__ import annotations
@@ -93,7 +93,7 @@ class ProcessEngine:
         return self._proc is not None and self._proc.is_alive()
 
     def _start(self) -> Connection:
-        ctx = mp.get_context("spawn")  # fork + CUDA is unsafe
+        ctx = mp.get_context("spawn")  # fork + threaded runtimes is unsafe
         parent, child = ctx.Pipe()
         proc = ctx.Process(target=serve, args=(child, self.factory), daemon=True)
         proc.start()

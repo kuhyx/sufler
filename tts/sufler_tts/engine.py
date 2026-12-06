@@ -1,17 +1,17 @@
 """The engine seam: what the renderer needs from a TTS model.
 
-Real engines live in `chatterbox_engine.py` (imports torch) and are reached
-through `process_engine.py`; tests use `FakeEngine` and never import torch.
+Real engines live in `chatterbox_engine.py` (loads ONNX graphs) and are
+reached through `process_engine.py`; tests use `FakeEngine` and load no model.
 """
 
 from __future__ import annotations
 
-from importlib.metadata import version
 from typing import Protocol
 
 import numpy as np
 from numpy.typing import NDArray
 
+from sufler_tts.assets import CHATTERBOX_REVISION
 from sufler_tts.voices import Voice
 
 Audio = NDArray[np.float32]
@@ -19,8 +19,8 @@ SAMPLE_RATE = 24_000
 
 
 def chatterbox_name() -> str:
-    """`chatterbox-multilingual@<ver>` from package metadata (no torch import)."""
-    return f"chatterbox-multilingual@{version('chatterbox-tts')}"
+    """`chatterbox-multilingual@onnx-<revision>` (no model import)."""
+    return f"chatterbox-multilingual@onnx-{CHATTERBOX_REVISION[:7]}"
 
 
 class Engine(Protocol):

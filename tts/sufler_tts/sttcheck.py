@@ -130,7 +130,7 @@ def check() -> None:
             f"speech {result['speechStart']}-{result['speechEnd']}s\n"
             f"    ref: {sentence}\n    hyp: {result['text']}"
         )
-    print(f"VRAM peak (Chatterbox + Whisper loaded): {peak} MiB")
+    print(f"VRAM peak (Whisper loaded; Chatterbox is CPU-only): {peak} MiB")
 
 
 def main() -> None:
