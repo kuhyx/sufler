@@ -3,7 +3,13 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <!-- Google Docs import. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- The backup copy in /sdcard/Sufler: scripts, progress, notes and
+         recordings survive an uninstall (Android 11+: all-files access). -->
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"/>
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="29"/>
     <application
+        android:requestLegacyExternalStorage="true"
         android:label="Sufler"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">

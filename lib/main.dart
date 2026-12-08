@@ -18,7 +18,7 @@ import 'package:sufler/ui/services.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final store = await openStore();
+  final (store, backup) = await openStorage();
   final library = ScriptLibrary(store);
   runApp(
     SuflerApp(
@@ -39,6 +39,7 @@ Future<void> main() async {
         assistant: openAssistant(store),
         pcSession: openPcSession(),
         relayKey: openRelayKey(),
+        backup: backup,
       ),
     ),
   );

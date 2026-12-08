@@ -11,6 +11,7 @@ import 'package:sufler/model/role.dart';
 import 'package:sufler/model/script.dart';
 import 'package:sufler/rehearsal/capture.dart';
 import 'package:sufler/rehearsal/partner_player.dart';
+import 'package:sufler/storage/backup_gate.dart';
 import 'package:sufler/storage/library.dart';
 import 'package:sufler/tts/render_pack.dart';
 import 'package:sufler/ui/platform/links.dart';
@@ -82,6 +83,7 @@ class Services {
     this.openLink = openExternalLink,
     this.pcSession,
     this.relayKey,
+    this.backup,
   });
 
   /// On-device persistence.
@@ -136,6 +138,9 @@ class Services {
 
   /// The relay's e2e key (lock icon beside the sign-in); null on desktop.
   final RelayKey? relayKey;
+
+  /// The copy that survives an uninstall; null where there is none (web).
+  final BackupGate? backup;
 }
 
 /// Makes [Services] available below it.

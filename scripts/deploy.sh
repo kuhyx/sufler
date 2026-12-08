@@ -165,6 +165,10 @@ deploy_phone() {
         log "phone: stage $stage"
         phone_stage "$stage" || die "phone: phone_deploy.sh --stage $stage exit $?"
     done
+    # All-files access is what the /sdcard/Sufler copy needs; an uninstall
+    # revokes it, so a deploy that follows one grants it again.
+    adb -s "$SERIAL" shell appops set "$APP_ID" MANAGE_EXTERNAL_STORAGE allow ||
+        log "phone: could not grant all-files access (backup icon asks)"
     after="$(phone_version_code)"
     if [[ -z $after ]] || ((after <= ${before:-0})); then
         die "phone: versionCode ${after:-none} did not move past ${before:-none}"

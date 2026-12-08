@@ -5,6 +5,7 @@ import 'package:design_system/design_system.dart';
 import 'package:kuhy_credit/kuhy_credit.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sufler/model/script.dart';
+import 'package:sufler/storage/backup_gate.dart';
 import 'package:sufler/ui/feedback.dart';
 import 'package:sufler/ui/import_panel.dart';
 import 'package:sufler/ui/labels.dart';
@@ -111,6 +112,13 @@ class _LibraryScreenState extends State<LibraryScreen> {
     ),
   );
 
+  /// Asks for storage access; what a reinstall lost comes back.
+  Future<void> _enableBackup(BackupGate backup) async {
+    final restored = await backup.enable();
+    await _reload();
+    if (restored > 0 && mounted) showDone(context, 'Przywrócono: $restored');
+  }
+
   Future<void> _open(String id) async {
     await _services.library.rememberScript(id);
     if (!mounted) return;
@@ -134,6 +142,20 @@ class _LibraryScreenState extends State<LibraryScreen> {
     return Scaffold(
       appBar: AppBar(
         actions: [
+          if (_services.backup case final backup?)
+            ValueListenableBuilder<bool>(
+              valueListenable: backup.active,
+              builder: (_, on, _) => on
+                  ? const SizedBox.shrink()
+                  : IconButton(
+                      key: const Key('library-backup'),
+                      icon: const Icon(
+                        Icons.cloud_off_outlined,
+                        semanticLabel: 'Włącz kopię zapasową',
+                      ),
+                      onPressed: () => unawaited(_enableBackup(backup)),
+                    ),
+            ),
           if (scripts != null && scripts.isNotEmpty)
             IconButton(
               key: const Key('library-import'),
