@@ -13,6 +13,13 @@
 exceeds the 2 GiB `capped.sh` ceiling and a flutter_tester is OOM-killed
 ("Cannot add event while adding stream"). CI is uncapped and keeps the default.
 
+UI widget tests: `test/ui/*_cases.dart` (each a `main()`) are run by two
+aggregators, `test/ui/ui_a_test.dart` and `ui_b_test.dart` (one suite each:
+a suite start costs ~1 s, 27 of them took the suite from ~29 s to ~58 s under
+`-j 2`, over the 60 s build-slot cap). A new UI test goes in as
+`<name>_cases.dart` and is listed in one aggregator; run one with
+`flutter test test/ui/ui_a_test.dart --plain-name <group>`.
+
 `deploy` pulls ~/src/sufler (the TTS unit runs from it), installs the desktop
 package, restarts `sufler-tts` and installs the release APK on the Pixel
 (`install -r` only); `--health` runs just the checks.

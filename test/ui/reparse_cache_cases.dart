@@ -10,7 +10,7 @@ import '../rehearsal/fixture.dart';
 import '../storage/reparse_test.dart' show newerParse;
 import 'fakes.dart';
 import 'hub.dart';
-import 'reparse_flow_test.dart' show seedOldParse;
+import 'reparse_flow_cases.dart' show seedOldParse;
 
 const _summary =
     'Zaktualizowano parsowanie: 3 kwestie przeniesione, 0 utraconych';
