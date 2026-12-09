@@ -90,7 +90,12 @@ void main() {
     await lib1.saveRecording('x', 3, Uint8List.fromList([9, 9, 9]));
     await lib1.savePrefs(
       'x',
-      const RehearsalPrefs(speed: 1.5, notes: {2: [LineNote(about: 'a', text: 'moje')]}),
+      const RehearsalPrefs(
+        speed: 1.5,
+        notes: {
+          2: [LineNote(about: 'a', text: 'moje')],
+        },
+      ),
     );
     await lib1.store.writeBytes('pack/x', Uint8List.fromList([5]));
     await lib1.saveSettings(const AppSettings(cleanTarget: 7));

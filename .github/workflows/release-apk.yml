@@ -115,6 +115,17 @@ jobs:
             echo "::error::an empty Firebase identifier (webClientId?)"; exit 1
           fi
 
+      # android/gradle.properties is lean for the 4 GiB local cap: R8 then
+      # runs out of JIT CodeCache ("Out of space in CodeCache for method handle
+      # intrinsic") and the build fails. The runner has 16 GiB, and the user
+      # home file outranks the project one.
+      - name: Give Gradle room on the runner
+        run: |
+          mkdir -p "$HOME/.gradle"
+          printf '%s\n' \
+            'org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -XX:ReservedCodeCacheSize=512m -XX:+UseSerialGC' \
+            >> "$HOME/.gradle/gradle.properties"
+
       - name: Build signed APK
         run: |
           flutter build apk --release \
