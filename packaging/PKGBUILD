@@ -3,7 +3,7 @@
 # Local package: built from this checkout by ../install_arch.sh, which runs
 # `flutter build web` and `dart build cli` first. No source download.
 pkgname=sufler
-pkgver=0.1.0
+pkgver=0.1.1
 pkgrel=1
 pkgdesc='Learn your lines: partner lines read aloud, Anki export (Flutter web app in a Chrome window)'
 arch=('x86_64')
