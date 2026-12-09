@@ -2,25 +2,41 @@
 // Platform glue: needs a real path_provider host; FileStore itself is tested.
 import 'dart:io';
 
+import 'package:crdt_sync/crdt_sync.dart' show SecureCredentialStore;
 import 'package:crdt_sync_flutter/crdt_sync_flutter.dart'
-    show kE2ePassphraseKey, kSecureStorage;
+    show LoginMirror, kE2ePassphraseKey, kSecureStorage, syncLoginMirror;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sufler/storage/backup_access.dart';
 import 'package:sufler/storage/backup_gate.dart';
 import 'package:sufler/storage/file_store.dart';
+import 'package:sufler/storage/login_restore.dart';
 import 'package:sufler/storage/mirror_store.dart';
 import 'package:sufler/storage/secret_mirror.dart';
 import 'package:sufler/storage/store.dart';
 
-/// Where the copy that survives an uninstall lives.
-const String backupDir = '/sdcard/Sufler';
+/// The slot suffix of a scratch build (`--dart-define SYNC_NAMESPACE=...`,
+/// `sandbox/slot3`) as one folder-name part; empty in the real app, so a slot
+/// never shares a shared-storage folder with it.
+final String _namespace = const String.fromEnvironment('SYNC_NAMESPACE')
+    .replaceAll('/', '-');
 
-/// Same key as `secureCredentialStore()` in assist/firebase_session.dart.
-const String _firebaseCredentials = 'sufler.firebase.credentials';
+/// Where the copy that survives an uninstall lives.
+final String backupDir = _namespace == ''
+    ? '/sdcard/Sufler'
+    : '/sdcard/Sufler-$_namespace';
+
+/// Where the shared sync login lives (the apps' `/sdcard/kuhy-sync`).
+final String loginDir = _namespace == ''
+    ? '/sdcard/kuhy-sync'
+    : '/sdcard/kuhy-sync-$_namespace';
+
+/// What builds before the shared login file kept the session under.
+const String _legacyCredentials = 'sufler.firebase.credentials';
 
 const String _asked = 'backup-asked';
+const String _askedLogin = 'login-mirror-asked';
 
 /// JSON + byte files under the app documents directory, mirrored in
 /// [backupDir]. Restores a reinstall's lost data before returning.
@@ -37,8 +53,9 @@ Future<(Store, BackupGate?)> openStorage() async {
     secrets: [
       SecretSlot(
         name: 'firebase',
-        read: () => secure.read(key: _firebaseCredentials),
-        write: (v) => secure.write(key: _firebaseCredentials, value: v),
+        read: () => secure.read(key: SecureCredentialStore.defaultKey),
+        write: (v) =>
+            secure.write(key: SecureCredentialStore.defaultKey, value: v),
       ),
       SecretSlot(
         name: 'passphrase',
@@ -46,6 +63,22 @@ Future<(Store, BackupGate?)> openStorage() async {
         write: (v) => kSecureStorage.write(key: kE2ePassphraseKey, value: v),
       ),
     ],
+  );
+  await adoptLegacyCredentials(
+    legacyKey: _legacyCredentials,
+    current: SecureCredentialStore.defaultKey,
+    read: (k) => secure.read(key: k),
+    write: (k, v) => secure.write(key: k, value: v),
+    delete: (k) => secure.delete(key: k),
+  );
+  LoginMirror.directory = loginDir;
+  // The sync login shared by the apps (/sdcard/kuhy-sync/login.json) first:
+  // a restored keystore is what the relay and the secret copy read next.
+  await restoreSyncLogin(
+    sync: syncLoginMirror,
+    asked: () async => await store.primary.readJson(_askedLogin) != null,
+    markAsked: () => store.primary.writeJson(_askedLogin, {'asked': true}),
+    ask: gate.enable,
   );
   await gate.sync();
   if (!gate.active.value &&

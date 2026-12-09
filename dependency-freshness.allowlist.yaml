@@ -24,9 +24,10 @@ exceptions:
     blocked_by: transitive:vector_graphics_compiler@1.3.6
   - ecosystem: pub
     package: material_ui
-    pinned: "1.11.1"
+    pinned: "1.13.0"
     latest_known: "1.13.0"
     reason: >-
-      design_system 0.4.1 (held, see above) depends on material_ui 1.11.1
-      exactly, so pub cannot resolve 1.13.0 beside it.
+      pubspec.yaml overrides material_ui to 1.13.0: crdt_sync_flutter 0.10.0
+      needs it, while design_system 0.4.1 (held, see above) depends on
+      material_ui 1.11.1 exactly. The override goes when design_system moves.
     blocked_by: transitive:vector_graphics_compiler@1.3.6

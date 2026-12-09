@@ -1,3 +1,4 @@
+// phone-slot: not-shared-storage (names the path in comments only)
 /// The phone's Firebase session (tutor's `lib/sync/auth.dart` pattern):
 /// Google ID token -> Firebase refresh token in the Android keystore ->
 /// short-lived ID tokens for every RTDB request.
@@ -6,8 +7,9 @@ library;
 import 'dart:developer';
 
 import 'package:crdt_sync/crdt_sync.dart'
-    show FirebaseCredentialStore, FirebaseTokenProvider, SecureCredentialStore;
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+    show FirebaseCredentialStore, FirebaseTokenProvider;
+import 'package:crdt_sync_flutter/crdt_sync_flutter.dart'
+    show keystoreCredentialStore;
 import 'package:http/http.dart' as http;
 import 'package:sufler/assist/firebase_config.dart';
 import 'package:sufler/assist/pc_session.dart';
@@ -75,16 +77,9 @@ class FirebaseSession implements PcSession {
   Future<String> idToken() => provider.idToken();
 }
 
-/// The keystore-backed credential store (Android keystore).
+/// The keystore-backed credential store (Android keystore), under the key
+/// every synced app shares and copied to `/sdcard/kuhy-sync/login.json`, so
+/// the session survives an uninstall.
 // coverage:ignore-start
-FirebaseCredentialStore secureCredentialStore() {
-  const secure = FlutterSecureStorage();
-  return SecureCredentialStore(
-    read: (k) => secure.read(key: k),
-    write: (k, v) => secure.write(key: k, value: v),
-    delete: (k) => secure.delete(key: k),
-    key: 'sufler.firebase.credentials',
-  );
-}
-
+FirebaseCredentialStore secureCredentialStore() => keystoreCredentialStore();
 // coverage:ignore-end

@@ -1,3 +1,4 @@
+// phone-slot: not-shared-storage (names the path in comments only)
 import 'package:flutter/foundation.dart';
 import 'package:sufler/model/json.dart';
 import 'package:sufler/storage/store.dart';

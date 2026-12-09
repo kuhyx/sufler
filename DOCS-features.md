@@ -73,6 +73,11 @@
 - The app puts them back when the phone drops them.
 - So you type nothing again.
 - The copy holds plain text, and you took that risk.
+- The app saves your sign-in to `/sdcard/kuhy-sync/login.json` too.
+- Other apps of mine read the same file.
+- On start, the app reads that file and puts your sign-in back.
+- It puts back your `relay` word too.
+- If the app cannot read that file, it asks you once for the right.
 
 ## Core flows (desktop)
 
