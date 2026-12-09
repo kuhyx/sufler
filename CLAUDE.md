@@ -24,9 +24,12 @@ a suite start costs ~1 s, 27 of them took the suite from ~29 s to ~58 s under
 package, restarts `sufler-tts` and installs the release APK on the Pixel
 (`install -r` only); `--health` runs just the checks.
 
-Never run a one-shot `flutter build apk --release`: it holds a build slot
-~73 s (over the 60 s cap). `scripts/build_apk.sh` and `deploy` build in
-warm-daemon stages, each under 60 s.
+Never run a one-shot `flutter build apk --release` (any `--target-platform`):
+it holds a build slot ~40-75 s (over the 60 s cap), more on
+a loaded one. `scripts/build_apk.sh` and `deploy` build in warm-daemon stages,
+each under 60 s (prep 1 s, dart 8-36 s, kotlin 3 s, assemble ~30 s); one stage
+per call. `android/app/build.gradle.kts` turns `lintVitalRelease` off so even a
+stray one-shot does no advisory work the staged path already skips.
 
 ## Project rules
 

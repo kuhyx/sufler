@@ -64,6 +64,14 @@ android {
     }
 }
 
+// lintVitalRelease runs on every release build and only advises. The staged
+// build (scripts/build_apk.sh) excludes it with -x, so the task must still
+// exist: disable it rather than turning lint off (checkReleaseBuilds = false
+// removes the task and breaks that -x). A one-shot build skips it too.
+tasks.configureEach {
+    if (name.startsWith("lintVital")) enabled = false
+}
+
 kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
