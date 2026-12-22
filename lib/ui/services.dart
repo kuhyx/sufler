@@ -84,6 +84,7 @@ class Services {
     this.pcSession,
     this.relayKey,
     this.backup,
+    this.manualExplain = false,
   });
 
   /// On-device persistence.
@@ -138,6 +139,9 @@ class Services {
 
   /// The relay's e2e key (lock icon beside the sign-in); null on desktop.
   final RelayKey? relayKey;
+
+  /// No PC to ask: explanations are copied out and pasted back.
+  final bool manualExplain;
 
   /// The copy that survives an uninstall; null where there is none (web).
   final BackupGate? backup;

@@ -4,6 +4,7 @@ import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sufler/assist/ask.dart';
 import 'package:sufler/ui/lookup_text.dart';
+import 'package:sufler/ui/manual_explain.dart';
 
 /// sjp.pwn.pl search for [words].
 Uri sjpLink(String words) =>
@@ -22,6 +23,8 @@ class LookupSheet extends StatefulWidget {
     required this.pick,
     required this.openLink,
     required this.ask,
+    this.prompt,
+    this.keep,
     super.key,
   });
 
@@ -34,6 +37,13 @@ class LookupSheet extends StatefulWidget {
   /// Sends a question about the given words.
   final Ask Function(String selection) ask;
 
+  /// The question to copy where there is no PC to ask (public site); [keep]
+  /// then saves the pasted answer, and [ask] is not used.
+  final String Function(String selection)? prompt;
+
+  /// Saves a pasted answer about the given words.
+  final Future<void> Function(String selection, String answer)? keep;
+
   @override
   State<LookupSheet> createState() => _LookupSheetState();
 }
@@ -41,6 +51,9 @@ class LookupSheet extends StatefulWidget {
 class _LookupSheetState extends State<LookupSheet> {
   bool _sentence = false;
   Ask? _ask;
+
+  /// The words whose question was copied (manual mode).
+  String? _copied;
 
   String get _words => _sentence ? widget.pick.sentence : widget.pick.word;
 
@@ -54,8 +67,13 @@ class _LookupSheetState extends State<LookupSheet> {
     super.dispose();
   }
 
-  void _send() =>
-      setState(() => _ask = widget.ask(_words)..addListener(_changed));
+  void _send() => setState(() {
+    if (widget.prompt != null) {
+      _copied = _words;
+    } else {
+      _ask = widget.ask(_words)..addListener(_changed);
+    }
+  });
 
   Widget _answer(BuildContext context, Ask a) {
     final style = Theme.of(context).textTheme.bodyMedium;
@@ -130,7 +148,13 @@ class _LookupSheetState extends State<LookupSheet> {
               title: const Icon(Icons.public, semanticLabel: 'Wikisłownik'),
               onTap: () => unawaited(widget.openLink(wiktionaryLink(_words))),
             ),
-            if (ask == null)
+            if (_copied case final words?)
+              ManualExplain(
+                key: ValueKey(words),
+                prompt: widget.prompt!(words),
+                keep: (answer) => widget.keep!(words, answer),
+              )
+            else if (ask == null)
               FilledButton.icon(
                 key: const Key('lookup-claude'),
                 onPressed: _send,

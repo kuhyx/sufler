@@ -40,7 +40,7 @@ dependencies:
       ref: google_account_token-v0.1.0
       path: google_account_token
   http: 1.7.0
-  idb_shim: 2.11.5
+  idb_shim: 2.11.6
   kuhy_credit:
     git:
       url: https://github.com/kuhyx/utils
@@ -73,6 +73,8 @@ dependency_overrides:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/sample/
   # Bundled so the desktop (web) build starts offline: without a family
   # named exactly "Roboto" the web engine fetches it from fonts.gstatic.com.
   # Files: Flutter SDK material_fonts (Apache-2.0); the symbol subset covers

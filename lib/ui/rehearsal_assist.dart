@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sufler/assist/ask.dart';
+import 'package:sufler/assist/explain_prompt.dart';
 import 'package:sufler/assist/line_voices.dart';
 import 'package:sufler/assist/pc_link.dart';
 import 'package:sufler/model/script.dart';
@@ -148,6 +149,13 @@ class RehearsalAssist extends ChangeNotifier {
     },
   );
 
+  /// Saves an answer the user pasted about [selection] in line [index].
+  Future<void> _keep(int index, String selection, String answer) async {
+    final note = LineNote(about: selection, text: answer);
+    notes = (await services.library.addNote(script.id, index, note)).notes;
+    _changed();
+  }
+
   /// A long-pressed word of [cue]: the lookup sheet.
   void lookup(BuildContext context, Cue cue, LookupPick pick) {
     final line = lineAt(cue, pick.offset);
@@ -157,8 +165,15 @@ class RehearsalAssist extends ChangeNotifier {
         () => showModalBottomSheet<void>(
           context: context,
           isScrollControlled: true,
-          builder: (_) =>
-              LookupSheet(pick: pick, openLink: services.openLink, ask: ask),
+          builder: (_) => LookupSheet(
+            pick: pick,
+            openLink: services.openLink,
+            ask: ask,
+            prompt: services.manualExplain
+                ? (words) => explainPrompt(script, line.index, words)
+                : null,
+            keep: (words, answer) => _keep(line.index, words, answer),
+          ),
         ),
       ),
     );

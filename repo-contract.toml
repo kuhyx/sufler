@@ -1,2 +1,11 @@
 [agent_ready]
 skip = "Desktop UI is a loopback-only Flutter web build launched by a local wrapper; not a public website."
+
+[site_app]
+name = "sufler"
+title = "Sufler"
+summary = "Learn your lines from a play (in Polish): partner lines read aloud, your turns, Anki export."
+kind = "tool"
+build = "scripts/build_site_app.sh"
+dist = "build/site"
+limits = "Voices are the browser's own; no rendered voices, no speech recognition, no Google Docs import; Claude questions are copied out and pasted back."

@@ -1,5 +1,6 @@
 import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sufler/site_app.dart';
 
 /// Import from a file or a Google Docs link.
 class ImportPanel extends StatefulWidget {
@@ -8,6 +9,7 @@ class ImportPanel extends StatefulWidget {
     required this.busy,
     required this.onFile,
     required this.onLink,
+    this.links = !siteApp,
     super.key,
   });
 
@@ -16,6 +18,9 @@ class ImportPanel extends StatefulWidget {
 
   /// "Importuj plik".
   final VoidCallback onFile;
+
+  /// Offers the Google Docs link field (the public site may not fetch it).
+  final bool links;
 
   /// "Importuj link" with the pasted URL.
   final ValueChanged<String> onLink;
@@ -48,21 +53,23 @@ class _ImportPanelState extends State<ImportPanel> {
         icon: const Icon(Icons.upload_file, semanticLabel: 'Importuj plik'),
         label: const SizedBox.shrink(),
       ),
-      const SizedBox(height: AppSpacing.md),
-      TextField(
-        key: const Key('gdoc-url'),
-        controller: _url,
-        decoration: const InputDecoration(
-          prefixIcon: Icon(Icons.link, semanticLabel: 'Link do Google Docs'),
+      if (widget.links) ...[
+        const SizedBox(height: AppSpacing.md),
+        TextField(
+          key: const Key('gdoc-url'),
+          controller: _url,
+          decoration: const InputDecoration(
+            prefixIcon: Icon(Icons.link, semanticLabel: 'Link do Google Docs'),
+          ),
+          onSubmitted: (_) => _link(),
         ),
-        onSubmitted: (_) => _link(),
-      ),
-      const SizedBox(height: AppSpacing.sm),
-      OutlinedButton.icon(
-        onPressed: widget.busy ? null : _link,
-        icon: const Icon(Icons.link, semanticLabel: 'Importuj link'),
-        label: const SizedBox.shrink(),
-      ),
+        const SizedBox(height: AppSpacing.sm),
+        OutlinedButton.icon(
+          onPressed: widget.busy ? null : _link,
+          icon: const Icon(Icons.link, semanticLabel: 'Importuj link'),
+          label: const SizedBox.shrink(),
+        ),
+      ],
       if (widget.busy) const LinearProgressIndicator(),
     ],
   );

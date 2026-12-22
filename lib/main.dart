@@ -1,9 +1,12 @@
 // coverage:ignore-file
 // Bootstrap only: wiring that cannot be exercised without a real app host.
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sufler/anki/export_apkg.dart';
 import 'package:sufler/assist/open_assistant.dart';
 import 'package:sufler/import/import_document.dart';
+import 'package:sufler/site/sample.dart';
+import 'package:sufler/site_app.dart';
 import 'package:sufler/storage/library.dart';
 import 'package:sufler/storage/open_store.dart';
 import 'package:sufler/tts/render_pack.dart';
@@ -20,6 +23,12 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final (store, backup) = await openStorage();
   final library = ScriptLibrary(store);
+  if (siteApp) {
+    await seedSample(library, importDocument, () async {
+      final data = await rootBundle.load(sampleAsset);
+      return data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+    });
+  }
   runApp(
     SuflerApp(
       services: Services(
@@ -40,6 +49,7 @@ Future<void> main() async {
         pcSession: openPcSession(),
         relayKey: openRelayKey(),
         backup: backup,
+        manualExplain: siteApp,
       ),
     ),
   );
