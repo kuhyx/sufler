@@ -49,7 +49,6 @@ Future<void> main() async {
         pcSession: openPcSession(),
         relayKey: openRelayKey(),
         backup: backup,
-        manualExplain: siteApp,
       ),
     ),
   );

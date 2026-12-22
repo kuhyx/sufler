@@ -21,7 +21,7 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: LookupSheet(
-            pick: const LookupPick(
+            pick: const (
               word: 'lunę',
               sentence: 'Zgładź lunę.',
               offset: 0,

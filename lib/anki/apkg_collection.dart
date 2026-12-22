@@ -14,10 +14,8 @@ import 'package:sufler/anki/collection_schema.dart';
 
 /// Zips [deck]'s media around the finished [collection] database.
 Uint8List zipApkg(AnkiDeck deck, Uint8List collection) {
-  final archive = Archive();
-  archive.addFile(
-    ArchiveFile('collection.anki2', collection.length, collection),
-  );
+  final archive = Archive()
+    ..addFile(ArchiveFile('collection.anki2', collection.length, collection));
   final mediaMap = <String, String>{};
   var n = 0;
   for (final entry in deck.media.entries) {

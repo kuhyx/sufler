@@ -11,6 +11,7 @@ import 'package:sufler/model/role.dart';
 import 'package:sufler/model/script.dart';
 import 'package:sufler/rehearsal/capture.dart';
 import 'package:sufler/rehearsal/partner_player.dart';
+import 'package:sufler/site_app.dart';
 import 'package:sufler/storage/backup_gate.dart';
 import 'package:sufler/storage/library.dart';
 import 'package:sufler/tts/render_pack.dart';
@@ -84,7 +85,7 @@ class Services {
     this.pcSession,
     this.relayKey,
     this.backup,
-    this.manualExplain = false,
+    this.manualExplain = siteApp,
   });
 
   /// On-device persistence.
