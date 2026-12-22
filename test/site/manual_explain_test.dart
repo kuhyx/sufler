@@ -21,11 +21,7 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: LookupSheet(
-            pick: const (
-              word: 'lunę',
-              sentence: 'Zgładź lunę.',
-              offset: 0,
-            ),
+            pick: const (word: 'lunę', sentence: 'Zgładź lunę.', offset: 0),
             openLink: (_) async {},
             ask: (_) => throw StateError('no PC'),
             prompt: (words) => 'pytanie o $words',
