@@ -2,6 +2,7 @@
 
 - run: `flutter run`
 - test: `flutter test -j 4 --reporter=compact`
+- nightly: `scripts/nightly.sh`
 - test-changed: `scripts/test_changed.sh`
 - lint: n/a: dropped (kuhy, 2026-11-27)
 - coverage: n/a: dropped (kuhy, 2026-11-27)
@@ -11,7 +12,7 @@
 
 `-j 4`: each widget-test process (test/ui) peaks ~300 MB; default -j (=cores)
 exceeds the 2 GiB `capped.sh` ceiling and a flutter_tester is OOM-killed
-("Cannot add event while adding stream"). CI is uncapped and keeps the default.
+("Cannot add event while adding stream"). The nightly run has 8 GB and uses `-j 4`.
 
 UI widget tests: `test/ui/*_cases.dart` (each a `main()`) are run by two
 aggregators, `test/ui/ui_a_test.dart` and `ui_b_test.dart` (one suite each:

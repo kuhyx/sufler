@@ -13,7 +13,6 @@ void main() {
     final files = [
       File('packaging/install_arch.sh'),
       File('scripts/e2e_desktop.sh'),
-      ...Directory('.github/workflows').listSync().whereType<File>(),
     ];
     var builds = 0;
     for (final f in files) {
