@@ -29,7 +29,14 @@ void main() {
       );
       expectNoVerticalScroll(tester, screen: tab);
       expectHittable(find.text(first), reason: 'tile');
-      expectHittable(find.text(tab), reason: 'nav bar');
+      // The destination, not its word: the test font wraps a long one.
+      expectHittable(
+        find.ancestor(
+          of: find.text(tab),
+          matching: find.byType(NavigationDestination),
+        ),
+        reason: 'nav bar',
+      );
       if (tab == 'Sceny') {
         expectHittable(_chip('Własny zakres…'), reason: 'custom range');
         expectHittable(_chip('Narastająco…'), reason: 'cumulative');

@@ -98,42 +98,36 @@ class SectionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Card(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        onLongPress: onDetails,
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.sm),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return AppCard(
+      onTap: onTap,
+      onLongPress: onDetails,
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  Icon(icon, size: 18, color: theme.colorScheme.primary),
-                  const SizedBox(width: AppSpacing.xs),
-                  Text('${facts.number}', style: theme.textTheme.titleMedium),
-                  // Next to the number, so the title keeps the whole height
-                  // below instead of losing a line to a bottom counter.
-                  if (facts.mine > 0)
-                    Expanded(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerRight,
-                        child: Text(
-                          '${facts.known}/${facts.mine}',
-                          style: theme.textTheme.labelMedium,
-                        ),
-                      ),
+              Icon(icon, size: 18, color: theme.colorScheme.primary),
+              const SizedBox(width: AppSpacing.xs),
+              Text('${facts.number}', style: theme.textTheme.titleMedium),
+              // Next to the number, so the title keeps the whole height
+              // below instead of losing a line to a bottom counter.
+              if (facts.mine > 0)
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: Text(
+                      '${facts.known}/${facts.mine}',
+                      style: theme.textTheme.labelMedium,
                     ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Expanded(child: _title(context)),
+                  ),
+                ),
             ],
           ),
-        ),
+          const SizedBox(height: AppSpacing.xs),
+          Expanded(child: _title(context)),
+        ],
       ),
     );
   }
@@ -204,7 +198,7 @@ Future<void> showSectionDetails(
                     ),
                   ),
                 if (facts.mine > 0)
-                  FilledButton.tonal(
+                  FilledButton(
                     onPressed: () {
                       Navigator.of(sheet).pop();
                       onRecord();

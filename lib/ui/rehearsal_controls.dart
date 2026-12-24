@@ -25,7 +25,7 @@ class RehearsalControls extends StatelessWidget {
               icon: const Icon(Icons.skip_previous, semanticLabel: 'Wstecz'),
               onPressed: ctl.back,
             ),
-            IconButton.filledTonal(
+            IconButton.filled(
               icon: Icon(
                 ctl.paused ? Icons.play_arrow : Icons.pause,
                 semanticLabel: ctl.paused ? 'Wznów' : 'Pauza',

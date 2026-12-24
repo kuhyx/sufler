@@ -172,13 +172,12 @@ class _LineTimingSheetState extends State<LineTimingSheet> {
           ],
         ),
         const Divider(height: AppSpacing.xl),
-        FilledButton.tonalIcon(
+        OutlinedButton(
           onPressed: _toggleRecord,
-          icon: Icon(
+          child: Icon(
             _recording ? Icons.stop : Icons.mic,
             semanticLabel: _recording ? 'Zatrzymaj nagrywanie' : 'Nagraj mnie',
           ),
-          label: const SizedBox.shrink(),
         ),
         if (_hasRecording)
           Wrap(

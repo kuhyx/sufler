@@ -71,15 +71,11 @@ List<Widget> runViews(BuildContext context, TimingSession s) {
       semanticLabel: 'Nagrywam… stuknij „Skończyłem” na końcu.',
     ),
     const SizedBox(height: AppSpacing.md),
-    SizedBox(
-      height: AppSpacing.xxl * 2,
-      child: FilledButton(
-        // textStyle, not Text.style: keeps the button's foreground colour.
-        style: FilledButton.styleFrom(textStyle: theme.headlineSmall),
-        key: const Key('finish-run'),
-        onPressed: s.finished,
-        child: const Icon(Icons.done, semanticLabel: 'Skończyłem'),
-      ),
+    FilledButton(
+      style: AppButton.big,
+      key: const Key('finish-run'),
+      onPressed: s.finished,
+      child: const Icon(Icons.done, semanticLabel: 'Skończyłem'),
     ),
   ];
 }

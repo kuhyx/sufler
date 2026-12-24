@@ -162,21 +162,20 @@ class _RolesScreenState extends State<RolesScreen> {
   Widget _song(Script s, Section song) {
     final role = Role.song(song.id);
     final count = s.lines.where((l) => isMine(l, {role})).length;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.sm),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            CheckboxListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text('${song.title} ($count)'),
-              value: _roles.contains(role),
-              onChanged: (on) => _toggle(role, on: on ?? false),
-            ),
-            SongPreview(script: s, song: song),
-          ],
-        ),
+    return AppCard(
+      margin: const EdgeInsets.all(AppSpacing.xs),
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text('${song.title} ($count)'),
+            value: _roles.contains(role),
+            onChanged: (on) => _toggle(role, on: on ?? false),
+          ),
+          SongPreview(script: s, song: song),
+        ],
       ),
     );
   }

@@ -1,13 +1,13 @@
 name: sufler
 description: "Learn your lines: partner lines read aloud, pause for yours, Anki export."
 publish_to: 'none'
-version: 0.1.1+1
+version: 0.1.2+2
 
 environment:
   sdk: ^3.13.0
 
 dependencies:
-  archive: 4.7.1
+  archive: 4.8.0
   audioplayers: 6.8.1
   # The phone's relay to the PC (lib/assist/): Google sign-in -> Firebase
   # refresh token (keystore) -> ID tokens for RTDB REST, and the e2e key
@@ -27,7 +27,7 @@ dependencies:
   design_system:
     git:
       url: https://github.com/kuhyx/utils
-      ref: design_system-v0.4.1
+      ref: design_system-v0.6.5
       path: design_system
   file_picker: 13.6.3
   flutter:
@@ -40,7 +40,7 @@ dependencies:
       ref: google_account_token-v0.1.0
       path: google_account_token
   http: 1.7.0
-  idb_shim: 2.11.6
+  idb_shim: 2.11.7
   kuhy_credit:
     git:
       url: https://github.com/kuhyx/utils
@@ -54,7 +54,7 @@ dependencies:
   record: 7.2.0
   share_plus: 13.3.1
   speech_to_text: 7.5.0
-  sqlite3: 3.9.3
+  sqlite3: 3.9.4
   url_launcher: 6.3.3
   xml: 7.2.0
 
@@ -65,11 +65,11 @@ dev_dependencies:
     sdk: flutter
   very_good_analysis: 11.1.0
 
-# design_system 0.4.1 (held: see dependency-freshness.allowlist.yaml) pins
-# material_ui 1.11.1 exactly; crdt_sync_flutter 0.10.2 needs
-# 1.14.0. Drop this once design_system moves.
+# design_system 0.6.5 depends on flutter_svg 2.5.1, whose
+# vector_graphics_compiler caps xml at 7.0.1; the importers stay on 7.2.0.
+# Drop this once the SVG compiler takes xml 7.2.
 dependency_overrides:
-  material_ui: 1.14.0
+  xml: 7.2.0
 
 flutter:
   uses-material-design: true

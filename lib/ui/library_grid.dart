@@ -33,22 +33,16 @@ class LibraryGrid extends StatelessWidget {
       minSquare: 0.4,
       itemBuilder: (context, i) {
         final s = scripts[i];
-        return Card(
-          margin: EdgeInsets.zero,
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: () => onOpen(s.id),
-            onLongPress: () => _showDetails(context, s),
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.sm),
-                child: Text(
-                  s.title,
-                  textAlign: TextAlign.center,
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
+        return AppCard(
+          onTap: () => onOpen(s.id),
+          onLongPress: () => _showDetails(context, s),
+          padding: const EdgeInsets.all(AppSpacing.sm),
+          child: Center(
+            child: Text(
+              s.title,
+              textAlign: TextAlign.center,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
         );
@@ -81,6 +75,7 @@ class LibraryGrid extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 FilledButton(
+                  style: AppButton.filled(AppButtonTone.danger),
                   onPressed: () {
                     Navigator.of(sheet).pop();
                     onDelete(s);

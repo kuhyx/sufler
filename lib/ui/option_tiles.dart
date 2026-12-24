@@ -72,41 +72,32 @@ class _Tile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Card(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      // The surface is nearly the page colour and the shadow falls below, so
-      // an outline is what makes the top edge visible.
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        side: BorderSide(color: theme.colorScheme.outlineVariant),
-      ),
+    return AppCard(
+      onTap: onTap,
+      padding: EdgeInsets.zero,
       // The explanation is spoken only (textgate): a hint, never painted.
       child: Semantics(
         hint: info,
-        child: InkWell(
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: _tileHeight),
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Fixed height, so titles line up across a row even when only
-                  // one tile has an icon.
-                  SizedBox(
-                    height: _iconRowHeight,
-                    child: Row(children: [?leading]),
-                  ),
-                  DefaultTextStyle.merge(
-                    style: theme.textTheme.bodyLarge,
-                    child: title,
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  body,
-                ],
-              ),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: _tileHeight),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Fixed height, so titles line up across a row even when only
+                // one tile has an icon.
+                SizedBox(
+                  height: _iconRowHeight,
+                  child: Row(children: [?leading]),
+                ),
+                DefaultTextStyle.merge(
+                  style: theme.textTheme.bodyLarge,
+                  child: title,
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                body,
+              ],
             ),
           ),
         ),

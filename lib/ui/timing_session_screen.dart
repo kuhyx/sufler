@@ -186,10 +186,9 @@ class _TimingSessionScreenState extends State<TimingSessionScreen> {
       ?savedView(s),
       if (s.state == TakeState.skipped) ...skippedViews(s),
       const SizedBox(height: AppSpacing.lg),
-      FilledButton.tonalIcon(
+      OutlinedButton(
         onPressed: () => unawaited(s.stop()),
-        icon: const Icon(Icons.stop, semanticLabel: 'Stop'),
-        label: const SizedBox.shrink(),
+        child: const Icon(Icons.stop, semanticLabel: 'Stop'),
       ),
     ];
   }

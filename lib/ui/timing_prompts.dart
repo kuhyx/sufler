@@ -26,12 +26,10 @@ List<Widget> manualViews(BuildContext context, TimingSession s) {
       ],
     ),
     const SizedBox(height: AppSpacing.md),
-    SizedBox(
-      height: AppSpacing.xxl * 2,
-      child: FilledButton(
-        onPressed: s.finished,
-        child: const Icon(Icons.check, size: 32, semanticLabel: 'Skończyłem'),
-      ),
+    FilledButton(
+      style: AppButton.big,
+      onPressed: s.finished,
+      child: const Icon(Icons.check, semanticLabel: 'Skończyłem'),
     ),
     const SizedBox(height: AppSpacing.sm),
   ];

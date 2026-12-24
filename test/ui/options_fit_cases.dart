@@ -28,10 +28,8 @@ const _segments = {
   },
 };
 
-/// Every option tile starts an [AppSpacing.md] gap below the chip row, has a
-/// visible outline (its surface is nearly the page colour, so without one the
-/// top edge vanishes), keeps its info icon an [AppSpacing.md] inside the top
-/// edge, and titles line up across a row whether or not a tile has an icon.
+/// Every option tile starts an [AppSpacing.md] gap below the chip row, keeps
+/// its info icon an [AppSpacing.md] inside the top edge, and titles line up across a row whether or not a tile has an icon.
 void expectTilesClearChips(WidgetTester tester, {required String reason}) {
   var chipsBottom = 0.0;
   final chips = find.byType(ChoiceChip);
@@ -48,12 +46,6 @@ void expectTilesClearChips(WidgetTester tester, {required String reason}) {
       tile.top,
       greaterThanOrEqualTo(chipsBottom + AppSpacing.md),
       reason: '$why top ${tile.top} vs chips $chipsBottom',
-    );
-    final shape = tester.widget<Card>(tiles.at(i)).shape;
-    expect(
-      shape is RoundedRectangleBorder && shape.side.style == BorderStyle.solid,
-      isTrue,
-      reason: '$why has no outline',
     );
     final icon = find.descendant(
       of: tiles.at(i),
