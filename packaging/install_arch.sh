@@ -37,11 +37,14 @@ pubspec_version() {
         sed -e 's/^version:[[:space:]]*//' -e 's/+.*//'
 }
 
-build() {
+build_web() {
     echo "==> flutter build web --release --no-web-resources-cdn"
     # --no-web-resources-cdn: CanvasKit ships in the bundle, so the app
     # starts offline (the default loads it from www.gstatic.com).
     (cd "$REPO_DIR" && flutter build web --release --no-web-resources-cdn)
+}
+
+build_cli() {
     echo "==> dart build cli (wrapper)"
     # `dart build cli`, not `dart compile exe`: sqlite3 has native build
     # hooks, which `dart compile` refuses. Emits bundle/bin + bundle/lib.
@@ -69,12 +72,30 @@ install_package() {
             makepkg -sif --noconfirm)
 }
 
+# No argument does everything; `--stage web|cli|package` does one part, so
+# scripts/deploy.sh can run each in its own call.
 main() {
+    local stage=all
+    if [[ ${1:-} == --stage ]]; then
+        stage="${2:?--stage needs web, cli or package}"
+    fi
     require_tools
     check_version
-    build
-    install_package
-    echo "==> Done. Run 'sufler' (or pick Sufler from the launcher)."
+    case "$stage" in
+        web) build_web ;;
+        cli) build_cli ;;
+        package) install_package ;;
+        all)
+            build_web
+            build_cli
+            install_package
+            echo "==> Done. Run 'sufler' (or pick Sufler from the launcher)."
+            ;;
+        *)
+            echo "Error: unknown stage $stage" >&2
+            exit 2
+            ;;
+    esac
 }
 
 main "$@"

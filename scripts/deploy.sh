@@ -102,7 +102,14 @@ check_phone() {
 
 deploy_desktop() {
     log "desktop: build + install package"
-    capped "$LIVE/packaging/install_arch.sh"
+    # One call per stage, like the phone. The builds are not wrapped in
+    # capped(): its 60 s clock would also count the time a build waits for its
+    # turn on this machine.
+    local stage
+    for stage in web cli; do
+        "$LIVE/packaging/install_arch.sh" --stage "$stage"
+    done
+    capped "$LIVE/packaging/install_arch.sh" --stage package
     check_desktop
 }
 
