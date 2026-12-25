@@ -25,12 +25,14 @@ a suite start costs ~1 s, 27 of them took the suite from ~29 s to ~58 s under
 package, restarts `sufler-tts` and puts the release APK on kuhy's app store,
 from where the phone installs it on its own; `--health` runs just the checks.
 
-Never run a one-shot `flutter build apk --release` (any `--target-platform`):
-it holds a build slot ~40-75 s (over the 60 s cap), more on
-a loaded one. `scripts/build_apk.sh` and `deploy` build in warm-daemon stages,
-each under 60 s (prep 1 s, dart 8-36 s, kotlin 3 s, assemble ~30 s); one stage
-per call. `android/app/build.gradle.kts` turns `lintVitalRelease` off so even a
-stray one-shot does no advisory work the staged path already skips.
+Build with `scripts/build_apk.sh` or `deploy`, not with a one-shot `flutter build
+apk --release`: they work in warm-daemon stages (prep 5 s, dart 8-46 s, kotlin
+6 s, assemble ~37 s), one stage per call, so a loaded PC stays under the 60 s cap
+too. A one-shot holds a build slot 36-43 s (78 s until 2026-12-25). Two things in
+`android/` keep it short: `flutter_worker.gradle` compiles the Dart code beside
+the rest and stops the plugins from packing AARs that no one uses, and
+`app/build.gradle.kts` turns release lint off (it only advised; an empty
+`lintVitalRelease` stays, since the staged build excludes it by name).
 
 ## Project rules
 

@@ -41,6 +41,12 @@ android {
         versionName = flutter.versionName
     }
 
+    // Release lint only advises, and it held up every release: its analysis of each plugin module ran beside R8, also
+    // while the app's own lint task was disabled. Off here, a release skips the whole chain.
+    lint {
+        checkReleaseBuilds = false
+    }
+
     signingConfigs {
         if (keystoreProperties.getProperty("storeFile") != null) {
             create("release") {
@@ -64,13 +70,9 @@ android {
     }
 }
 
-// lintVitalRelease runs on every release build and only advises. The staged
-// build (scripts/build_apk.sh) excludes it with -x, so the task must still
-// exist: disable it rather than turning lint off (checkReleaseBuilds = false
-// removes the task and breaks that -x). A one-shot build skips it too.
-tasks.configureEach {
-    if (name.startsWith("lintVital")) enabled = false
-}
+// An empty task in the place of the lint above: the staged build (scripts/build_apk.sh) excludes it by name with -x,
+// which fails when no such task exists.
+tasks.register("lintVitalRelease")
 
 kotlin {
     compilerOptions {
@@ -94,3 +96,6 @@ androidComponents {
         )
     }
 }
+
+// The Dart code compiles beside Kotlin, R8 and packaging: see flutter_worker.gradle.
+apply(from = rootProject.file("flutter_worker.gradle"))
