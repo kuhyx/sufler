@@ -43,7 +43,13 @@ class _FakeAssistant implements Assistant {
   }) async => null;
 }
 
-Future<void> _pump() => Future<void>.delayed(const Duration(milliseconds: 50));
+/// Waits until an [Ask] in the background got to [done]: a fixed wait was too
+/// short on a busy PC.
+Future<void> _until(bool Function() done) async {
+  while (!done()) {
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+  }
+}
 
 void main() {
   const index = 1;
@@ -55,7 +61,7 @@ void main() {
     final lib1 = ScriptLibrary(store);
     await lib1.saveScript(script);
     final pc1 = StreamController<bool>.broadcast();
-    Ask(
+    final before = Ask(
       link: PcLink.of(_FakeAssistant(pc1)),
       library: lib1,
       script: script,
@@ -63,7 +69,7 @@ void main() {
       selection: selection,
     );
     pc1.add(false); // the PC is offline: the question waits, stored.
-    await _pump();
+    await _until(() => before.offline);
     expect(await lib1.pendingAsks('abc123'), [
       (index: index, selection: selection),
     ]);
@@ -72,7 +78,7 @@ void main() {
     // resumed from its stored form.
     final lib2 = ScriptLibrary(store);
     final pc2 = StreamController<bool>.broadcast();
-    Ask(
+    final after = Ask(
       link: PcLink.of(_FakeAssistant(pc2)),
       library: lib2,
       script: script,
@@ -81,7 +87,7 @@ void main() {
       saved: true,
     );
     pc2.add(true); // the PC is back.
-    await _pump();
+    await _until(() => after.answer != null);
     final prefs = await lib2.loadPrefs('abc123');
     expect(prefs.notes[index]!.single.about, selection);
     expect(prefs.notes[index]!.single.text, 'wyjaśnienie');
@@ -101,7 +107,7 @@ void main() {
       selection: selection,
     );
     pc.add(true); // online, so the refusal is the PC's own.
-    await _pump();
+    await _until(() => ask.error != null);
     expect(ask.error, isNotNull);
     expect(await lib.pendingAsks('abc123'), isEmpty);
   });
