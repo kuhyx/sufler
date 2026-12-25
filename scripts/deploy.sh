@@ -7,15 +7,17 @@
 #   2. desktop: packaging/install_arch.sh (web build + wrapper -> pacman pkg).
 #   3. tts: link the unit if missing, uv sync the venv, restart it, wait
 #      for /health ok.
-#   4. phone: staged release build (prep, dart, kotlin, assemble) +
-#      `adb install -r` via phone_deploy.sh --stage (never
-#      uninstall, never pm clear), then check the new versionCode landed.
+#   4. phone: release to kuhy's app store via phone_deploy.sh, then check that
+#      the store's newest build has this checkout's app. The phone installs it
+#      from there on its own, so none has to be attached (never uninstall,
+#      never pm clear).
 # Exits non-zero unless every health check passes. Idempotent.
 #
 # Usage: scripts/deploy.sh            full deploy
 #        scripts/deploy.sh --health   health checks only (no pull, no build)
 # Env:   SUFLER_LIVE_DIR (default ~/src/sufler), SUFLER_TTS_URL
-#        (default http://127.0.0.1:8791), ADB_SERIAL (default the Pixel 6a).
+#        (default http://127.0.0.1:8791), ADB_SERIAL (default the Pixel 6a),
+#        STORE_SH (default ~/src/app-store/scripts/store.sh).
 # ============================================================================
 
 set -euo pipefail
@@ -27,7 +29,11 @@ readonly UNIT_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
 readonly APP_ID="com.kuhy.sufler"
 readonly SERIAL="${ADB_SERIAL:-23181JEGR08034}"
 readonly CAPPED="$HOME/.claude/scripts/capped.sh"
-readonly PHONE_DEPLOY="$HOME/.claude/scripts/phone_deploy.sh"
+readonly PHONE_DEPLOY="${PHONE_DEPLOY:-$HOME/.claude/scripts/phone_deploy.sh}"
+readonly STORE_SH="${STORE_SH:-$HOME/src/app-store/scripts/store.sh}"
+# What the phone app is built from: a commit that leaves these alone needs no
+# new build on the store.
+readonly PHONE_SOURCES=(lib android assets fonts pubspec.yaml pubspec.lock)
 # /health answers before any model loads; this covers a slow cold start.
 readonly TTS_WAIT_SECS=180
 
@@ -49,15 +55,11 @@ pubspec_version() {
         sed -e 's/^version:[[:space:]]*//' -e 's/+.*//'
 }
 
-# Installed versionCode of the app on the phone; empty when not installed.
-phone_version_code() {
-    adb -s "$SERIAL" shell dumpsys package "$APP_ID" |
-        sed -n 's/.*versionCode=\([0-9]*\).*/\1/p' | head -1
-}
-
-phone_version_name() {
-    adb -s "$SERIAL" shell dumpsys package "$APP_ID" |
-        sed -n 's/.*versionName=\([^[:space:]]*\).*/\1/p' | head -1
+# The store's newest build of the app, as "<versionCode> <commit>".
+store_newest() {
+    "$STORE_SH" list --json | jq -r --arg pkg "$APP_ID" \
+        '.apps[] | select(.package == $pkg) | .versions
+         | max_by(.version_code) | "\(.version_code) \(.commit)"'
 }
 
 update_checkout() {
@@ -92,12 +94,13 @@ check_tts() {
 }
 
 check_phone() {
-    local name
-    adb -s "$SERIAL" get-state >/dev/null 2>&1 || die "phone: $SERIAL unreachable"
-    name="$(phone_version_name)"
-    [[ $name == "$(pubspec_version)" ]] ||
-        die "phone: $APP_ID versionName=${name:-none}, pubspec says $(pubspec_version)"
-    log "pass phone ($APP_ID $name, versionCode $(phone_version_code))"
+    local newest commit
+    newest="$(store_newest)" || die "phone: cannot read the app store ($STORE_SH list --json)"
+    [[ -n $newest ]] || die "phone: $APP_ID is not on the app store"
+    commit="${newest#* }"
+    git -C "$LIVE" diff --quiet "$commit" HEAD -- "${PHONE_SOURCES[@]}" 2>/dev/null ||
+        die "phone: the store's newest build is ${newest% *} of $commit, older than this checkout's app"
+    log "pass phone (app store has $APP_ID build ${newest% *} of $commit)"
 }
 
 deploy_desktop() {
@@ -137,48 +140,17 @@ deploy_tts() {
     check_tts
 }
 
-# Runs one phone_deploy stage. Exit 75: build queue full, a rerun keeps its
-# place. Exit 48: machine overloaded (loadavg), retry once it drops; bounded
-# so a stuck load fails the deploy instead of hanging it.
-readonly OVERLOAD_RETRIES=15 OVERLOAD_WAIT_SECS=20
-phone_stage() {
-    local rc overloads=0
-    while :; do
-        rc=0
-        "$PHONE_DEPLOY" "$LIVE" --release --stage "$1" || rc=$?
-        case "$rc" in
-            75) ;;
-            48)
-                ((++overloads <= OVERLOAD_RETRIES)) || return "$rc"
-                sleep "$OVERLOAD_WAIT_SECS" ;;
-            *) return "$rc" ;;
-        esac
-    done
-}
-
+# phone_deploy's exit 0 means "on the app store and served"; 48 means the store
+# itself failed, which a retry does not fix.
 deploy_phone() {
-    local before after
-    adb -s "$SERIAL" get-state >/dev/null 2>&1 || die "phone: $SERIAL unreachable"
-    before="$(phone_version_code)"
-    log "phone: release build + install -r (installed versionCode ${before:-none})"
-    # One call per stage: a one-shot release build holds a build slot ~73 s;
-    # each stage reuses the warm gradle daemon and stays under 60 s. Not
-    # wrapped in capped(): each gradle client caps itself, and an outer scope
-    # would kill the warm daemon when the stage ends. The daemon pins its own
-    # heap (-Dorg.gradle.jvmargs in lib/phone_deploy_daemon.sh), which outranks
-    # ~/.gradle/gradle.properties' -Xmx5120m that OOM-killed the one-shot build.
-    local stage
-    for stage in prep dart kotlin assemble install; do
-        log "phone: stage $stage"
-        phone_stage "$stage" || die "phone: phone_deploy.sh --stage $stage exit $?"
-    done
+    log "phone: release to the app store"
+    "$PHONE_DEPLOY" "$LIVE" --release || die "phone: phone_deploy.sh exit $?"
     # All-files access is what the /sdcard/Sufler copy needs; an uninstall
-    # revokes it, so a deploy that follows one grants it again.
-    adb -s "$SERIAL" shell appops set "$APP_ID" MANAGE_EXTERNAL_STORAGE allow ||
-        log "phone: could not grant all-files access (backup icon asks)"
-    after="$(phone_version_code)"
-    if [[ -z $after ]] || ((after <= ${before:-0})); then
-        die "phone: versionCode ${after:-none} did not move past ${before:-none}"
+    # revokes it. Given again when the phone happens to be attached; without
+    # it the app's own backup icon asks.
+    if adb -s "$SERIAL" get-state >/dev/null 2>&1; then
+        adb -s "$SERIAL" shell appops set "$APP_ID" MANAGE_EXTERNAL_STORAGE allow ||
+            log "phone: could not grant all-files access (backup icon asks)"
     fi
     check_phone
 }

@@ -22,8 +22,8 @@ a suite start costs ~1 s, 27 of them took the suite from ~29 s to ~58 s under
 `flutter test test/ui/ui_a_test.dart --plain-name <group>`.
 
 `deploy` pulls ~/src/sufler (the TTS unit runs from it), installs the desktop
-package, restarts `sufler-tts` and installs the release APK on the Pixel
-(`install -r` only); `--health` runs just the checks.
+package, restarts `sufler-tts` and puts the release APK on kuhy's app store,
+from where the phone installs it on its own; `--health` runs just the checks.
 
 Never run a one-shot `flutter build apk --release` (any `--target-platform`):
 it holds a build slot ~40-75 s (over the 60 s cap), more on
