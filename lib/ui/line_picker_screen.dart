@@ -106,10 +106,10 @@ class _LinePickerScreenState extends State<LinePickerScreen> {
           if (_cumulative)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-              child: DropdownButton<int>(
+              child: DropdownButtonFormField<int>(
                 key: const Key('cumulative-from'),
                 isExpanded: true,
-                value: _from,
+                initialValue: _from,
                 items: [
                   for (final e in starts.entries)
                     DropdownMenuItem(value: e.key, child: e.value),
@@ -124,7 +124,6 @@ class _LinePickerScreenState extends State<LinePickerScreen> {
                 final line = s.lines[i];
                 final enabled = !_cumulative || i >= _from;
                 return ListTile(
-                  dense: true,
                   enabled: enabled,
                   selected: i == _first,
                   leading: Text('$i'),

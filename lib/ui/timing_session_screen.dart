@@ -164,11 +164,8 @@ class _TimingSessionScreenState extends State<TimingSessionScreen> {
         const SizedBox(height: AppSpacing.md),
         ValueListenableBuilder<double>(
           valueListenable: _levelSource,
-          builder: (context, level, _) => LinearProgressIndicator(
-            key: const Key('level'),
-            value: level,
-            minHeight: AppSpacing.sm,
-          ),
+          builder: (context, level, _) =>
+              LinearProgressIndicator(key: const Key('level'), value: level),
         ),
         const SizedBox(height: AppSpacing.sm),
       ],

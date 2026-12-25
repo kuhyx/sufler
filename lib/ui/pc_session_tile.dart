@@ -108,7 +108,7 @@ class _PcSessionTileState extends State<PcSessionTile> {
         ListTile(
           contentPadding: EdgeInsets.zero,
           leading: const Icon(Icons.computer, semanticLabel: 'Połącz z PC'),
-          subtitle: Align(
+          title: Align(
             alignment: AlignmentDirectional.centerStart,
             child: subtitle,
           ),

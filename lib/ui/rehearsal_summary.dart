@@ -35,7 +35,6 @@ class RehearsalSummary extends StatelessWidget {
         const SizedBox(height: AppSpacing.md),
         for (final (i, p) in s.history.indexed)
           ListTile(
-            dense: true,
             leading: Icon(p.clean ? Icons.check_circle : Icons.cancel),
             // The score is a number, so it stays visible; the words are spoken.
             title: Text('$p', semanticsLabel: 'Przebieg ${i + 1}: $p'),

@@ -41,10 +41,10 @@ class _LineEditDialogState extends State<LineEditDialog> {
         children: [
           Text(widget.line.text),
           const SizedBox(height: AppSpacing.md),
-          DropdownButton<LineKind>(
+          DropdownButtonFormField<LineKind>(
             key: const Key('kind'),
             isExpanded: true,
-            value: _kind,
+            initialValue: _kind,
             items: [
               for (final k in LineKind.values)
                 DropdownMenuItem(value: k, child: kindGlyph(k)),
@@ -106,14 +106,14 @@ class _MergeDialogState extends State<MergeDialog> {
   late String _from = widget.script.characters.last.id;
   late String _into = widget.script.characters.first.id;
 
-  DropdownButton<String> _pick(
+  DropdownButtonFormField<String> _pick(
     Key key,
     String value,
     ValueChanged<String> on,
-  ) => DropdownButton<String>(
+  ) => DropdownButtonFormField<String>(
     key: key,
     isExpanded: true,
-    value: value,
+    initialValue: value,
     items: [
       for (final c in widget.script.characters)
         DropdownMenuItem(value: c.id, child: Text(c.name)),
