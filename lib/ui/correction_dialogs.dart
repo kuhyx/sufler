@@ -41,9 +41,8 @@ class _LineEditDialogState extends State<LineEditDialog> {
         children: [
           Text(widget.line.text),
           const SizedBox(height: AppSpacing.md),
-          DropdownButtonFormField<LineKind>(
+          AppMenuField<LineKind>(
             key: const Key('kind'),
-            isExpanded: true,
             initialValue: _kind,
             items: [
               for (final k in LineKind.values)
@@ -106,20 +105,16 @@ class _MergeDialogState extends State<MergeDialog> {
   late String _from = widget.script.characters.last.id;
   late String _into = widget.script.characters.first.id;
 
-  DropdownButtonFormField<String> _pick(
-    Key key,
-    String value,
-    ValueChanged<String> on,
-  ) => DropdownButtonFormField<String>(
-    key: key,
-    isExpanded: true,
-    initialValue: value,
-    items: [
-      for (final c in widget.script.characters)
-        DropdownMenuItem(value: c.id, child: Text(c.name)),
-    ],
-    onChanged: (v) => setState(() => on(v ?? value)),
-  );
+  AppMenuField<String> _pick(Key key, String value, ValueChanged<String> on) =>
+      AppMenuField<String>(
+        key: key,
+        initialValue: value,
+        items: [
+          for (final c in widget.script.characters)
+            DropdownMenuItem(value: c.id, child: Text(c.name)),
+        ],
+        onChanged: (v) => setState(() => on(v ?? value)),
+      );
 
   @override
   Widget build(BuildContext context) => AlertDialog(

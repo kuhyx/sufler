@@ -106,9 +106,8 @@ class _LinePickerScreenState extends State<LinePickerScreen> {
           if (_cumulative)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-              child: DropdownButtonFormField<int>(
+              child: AppMenuField<int>(
                 key: const Key('cumulative-from'),
-                isExpanded: true,
                 initialValue: _from,
                 items: [
                   for (final e in starts.entries)
