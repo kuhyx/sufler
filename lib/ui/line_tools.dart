@@ -26,22 +26,26 @@ class LineTools extends StatelessWidget {
     if (cue.following.isNotEmpty) {
       final picked = await showDialog<ScriptLine>(
         context: context,
-        builder: (context) => SimpleDialog(
+        builder: (context) => AlertDialog(
+          scrollable: true,
           title: const Icon(
             Icons.edit_note,
             semanticLabel: 'Którą kwestię poprawić?',
           ),
-          children: [
-            for (final l in cue.lines)
-              SimpleDialogOption(
-                onPressed: () => Navigator.of(context).pop(l),
-                child: Text(
-                  l.text,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final l in cue.lines)
+                ListTile(
+                  onTap: () => Navigator.of(context).pop(l),
+                  title: Text(
+                    l.text,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       );
       if (picked == null || !context.mounted) return;

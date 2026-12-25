@@ -72,7 +72,6 @@ List<Widget> runViews(BuildContext context, TimingSession s) {
     ),
     const SizedBox(height: AppSpacing.md),
     FilledButton(
-      style: AppButton.big,
       key: const Key('finish-run'),
       onPressed: s.finished,
       child: const Icon(Icons.done, semanticLabel: 'Skończyłem'),

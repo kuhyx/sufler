@@ -27,7 +27,6 @@ List<Widget> manualViews(BuildContext context, TimingSession s) {
     ),
     const SizedBox(height: AppSpacing.md),
     FilledButton(
-      style: AppButton.big,
       onPressed: s.finished,
       child: const Icon(Icons.check, semanticLabel: 'Skończyłem'),
     ),
