@@ -71,7 +71,10 @@ void main() {
       of: done,
       matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
     );
-    expect(tester.getSize(button.first).height, greaterThanOrEqualTo(AppButtonSize.touch));
+    expect(
+      tester.getSize(button.first).height,
+      greaterThanOrEqualTo(AppButtonSize.touch),
+    );
     await _finish(tester, done);
     expect(bySpoken('Kwestia 2/2'), findsOneWidget);
     expectNoWords('timing walk, line saved', scriptContent(rig.script));
