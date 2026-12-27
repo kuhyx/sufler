@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
@@ -19,6 +20,12 @@ class FakeRtdb {
   /// Auth tokens seen.
   final Set<String?> tokens = {};
 
+  /// Called before each PUT and DELETE, ahead of its `if-match` check.
+  void Function(String path)? beforeWrite;
+
+  /// Whether this PUT's connection drops before the write lands.
+  bool Function(String path)? dropPut;
+
   /// Called after each PUT with the path and the stored value.
   void Function(String path, Object? value)? onPut;
 
@@ -29,7 +36,16 @@ class FakeRtdb {
     log.add('${r.method} $path');
     switch (r.method) {
       case 'GET':
-        return _ok(read(path));
+        final value = read(path);
+        return _ok(
+          value,
+          etag: r.headers['X-Firebase-ETag'] == 'true' ? _etag(value) : null,
+        );
+      case 'PUT' when _stale(r, path):
+      case 'DELETE' when _stale(r, path):
+        return http.Response('changed', 412);
+      case 'PUT' when dropPut?.call(path) ?? false:
+        throw http.ClientException('connection lost');
       case 'PUT':
         final stored = _clean(_resolve(jsonDecode(r.body)));
         write(path, stored);
@@ -42,8 +58,20 @@ class FakeRtdb {
     return http.Response('nope', 405);
   });
 
-  http.Response _ok(Object? value) =>
-      http.Response.bytes(utf8.encode(jsonEncode(value)), 200);
+  static String _etag(Object? value) =>
+      sha256.convert(utf8.encode(jsonEncode(value))).toString();
+
+  bool _stale(http.Request r, String path) {
+    beforeWrite?.call(path);
+    final wanted = r.headers['if-match'];
+    return wanted != null && wanted != _etag(read(path));
+  }
+
+  http.Response _ok(Object? value, {String? etag}) => http.Response.bytes(
+    utf8.encode(jsonEncode(value)),
+    200,
+    headers: {if (etag != null) 'etag': etag},
+  );
 
   Object? _resolve(Object? v) => switch (v) {
     {'.sv': 'timestamp'} => serverMs,

@@ -219,3 +219,65 @@ def test_locked_pc_neither_beats_nor_answers(db: FakeDb, assist: FakeAssist) -> 
         relay.scan()
     assert db.get("presence") is None and db.get("results") is None
     assert assist.calls == [] and len(tries) == 2  # retried, never cached
+
+
+def test_request_withdrawn_before_the_claim_is_not_run(
+    db: FakeDb, relay: Relay, assist: FakeAssist
+) -> None:
+    request(db, "explain", {"selection": "wilku"})
+    read = db.get(f"requests/{RID}")
+    db.delete(f"requests/{RID}")  # the phone took it back and asked elsewhere
+    relay.handle(RID, read)
+    assert assist.calls == []
+    assert db.get(f"results/{RID}") is None
+
+
+def test_request_claimed_before_is_answered_but_not_run_again(
+    db: FakeDb, relay: Relay, assist: FakeAssist
+) -> None:
+    request(db, "explain", {"selection": "wilku"})
+    assert db.claim(f"requests/{RID}", "pc-uuid") == "new"
+    serve(relay)
+    assert assist.calls == []
+    assert result(db) == {"ok": False, "error": "przerwane na PC", "at": db.server_ms}
+    assert db.get(f"requests/{RID}") is None
+
+
+def test_request_claimed_by_another_pc_is_left_alone(
+    db: FakeDb, relay: Relay, assist: FakeAssist
+) -> None:
+    request(db, "explain", {"selection": "wilku"})
+    assert db.claim(f"requests/{RID}", "other-pc") == "new"
+    serve(relay)
+    assert assist.calls == []
+    assert db.get(f"results/{RID}") is None
+    assert db.get(f"requests/{RID}/claimed") == "other-pc"
+
+
+def test_request_is_claimed_before_it_runs(
+    db: FakeDb,
+    relay: Relay,
+    assist: FakeAssist,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    seen: list[object] = []
+
+    def explain(body: object) -> str:
+        seen.append(db.get(f"requests/{RID}/claimed"))
+        return "x"
+
+    monkeypatch.setattr(assist, "explain", explain)
+    request(db, "explain", {"selection": "wilku"})
+    serve(relay)
+    assert seen == ["pc-uuid"]
+
+
+def test_request_landing_after_its_withdrawal_is_not_run(
+    db: FakeDb, relay: Relay, assist: FakeAssist
+) -> None:
+    # The phone lost the sending's reply, barred the rid and asked elsewhere.
+    db.put(f"results/{RID}", {"withdrawn": True, "at": db.server_ms})
+    request(db, "explain", {"selection": "wilku"})
+    serve(relay)
+    assert assist.calls == []
+    assert db.get(f"requests/{RID}") is None

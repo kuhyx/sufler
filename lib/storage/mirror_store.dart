@@ -191,6 +191,7 @@ String? scriptIdOf(String key) {
     'meta/',
     'edits/',
     'asks/',
+    'sent/',
   ];
   for (final prefix in scoped) {
     if (!key.startsWith(prefix)) continue;

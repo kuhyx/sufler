@@ -154,16 +154,23 @@ before a re-parse; "Generuj głosy" renders the corrected script whole.
 
 ## Assistant (PC side → app)
 
-`lib/assist/assistant.dart`: `explain(script, index, selection)` returns a
-Polish explanation of the selected words in line `index` (meaning in context
-plus 2-3 mnemonics); `renderLine(script, index)` returns one clip (Ogg/Opus,
-the same format as pack clips) for line `index` as the script has it now, or
-null when the PC cannot render it; `pcOnline` reports reachability changes.
-The app treats a thrown call as "offline" unless the PC last reported itself
-online (then it is the PC's error), waits for `pcOnline` to report `true`
-and sends again; queued questions live in memory only (an app restart drops
-them, a pending clip is found again from the pack). Without a PC side the
-app wires `OfflineAssistant` (never online, every call fails).
+You find the code in `lib/assist/assistant.dart`.
+
+- `explain(script, index, selection)` gives you Polish text on the words.
+- That text says what they mean in line `index`.
+- It adds a few tricks to help you learn them.
+- `renderLine(script, index)` gives you one clip for that line.
+- The clip has the same file type as the pack clips.
+- It gives `null` when the PC cannot make the clip.
+- `pcOnline` tells the app when the PC comes or goes.
+- The app reads a failed call as "offline".
+- If the PC was up, the app shows you its fault.
+- The app waits for the PC, then it sends the call once more.
+- The app keeps your left asks in `asks/<id>` when you close it.
+- The app finds a clip it still needs from the pack.
+- The phone can ask Claude too, and [DOCS-fallback.md](DOCS-fallback.md) tells you how.
+- With no PC side, the app runs `OfflineAssistant`.
+- That code never finds a PC, so it fails each call.
 
 ## Google Docs proxy (desktop wrapper → web build)
 

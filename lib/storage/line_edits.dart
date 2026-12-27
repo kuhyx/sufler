@@ -104,4 +104,14 @@ extension LineEdits on ScriptLibrary {
   /// Adds [note] to line [index] of script [id].
   Future<RehearsalPrefs> addNote(String id, int index, LineNote note) =>
       updatePrefs(id, (p) => p.withNote(index, note));
+
+  /// [addNote], unless the line has that very note: the app may have been
+  /// killed right after saving it.
+  Future<RehearsalPrefs> addNoteOnce(String id, int index, LineNote note) =>
+      updatePrefs(
+        id,
+        (p) => (p.notes[index] ?? const []).contains(note)
+            ? p
+            : p.withNote(index, note),
+      );
 }

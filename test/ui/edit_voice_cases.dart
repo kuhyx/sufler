@@ -10,7 +10,7 @@ import 'hub.dart';
 
 final _wolf = {const Role.character(wolf)};
 const _new = 'Witaj, Wilku z lasu!';
-const _tts = 'głos: syntezator do czasu wygenerowania';
+const _tts = 'głos: syntezator, nagranie zrobi tylko PC';
 
 /// Opens the hub with a pack (clips 1 and 2) whose clips play for 1 s, and
 /// starts Scena 1: its partner line 1 is playing.

@@ -7,7 +7,7 @@ environment:
   sdk: ^3.13.0
 
 dependencies:
-  archive: 4.8.0
+  archive: 4.8.3
   audioplayers: 6.8.1
   # The phone's relay to the PC (lib/assist/): Google sign-in -> Firebase
   # refresh token (keystore) -> ID tokens for RTDB REST, and the e2e key
@@ -44,13 +44,20 @@ dependencies:
   kuhy_credit:
     git:
       url: https://github.com/kuhyx/utils
-      ref: kuhy-credit-v0.3.7
+      ref: kuhy-credit-v0.4.4
       path: kuhy_credit/flutter
   # Flutter 3.50 deprecates package:flutter/material.dart; Material lives here.
   material_ui: 1.14.0
   meta: 1.19.0
   path: 1.9.1
   path_provider: 2.1.7
+  # Claude, or a small model, on the phone when the PC cannot answer
+  # (lib/assist/fallback_assistant.dart; the claude-phone app does the work).
+  phone_claude:
+    git:
+      url: https://github.com/kuhyx/utils
+      ref: phone_claude-v0.1.0
+      path: phone_claude
   record: 7.2.0
   share_plus: 13.3.1
   speech_to_text: 7.5.0

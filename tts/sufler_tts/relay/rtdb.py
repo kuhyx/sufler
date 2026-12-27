@@ -28,6 +28,10 @@ class RtdbError(RuntimeError):
     """A request failed; the message never contains the URL or the token."""
 
 
+class RtdbConflict(RtdbError):
+    """A conditional write lost: the value changed since its ETag (412)."""
+
+
 class Db(Protocol):
     """What the relay worker needs (tests use an in-memory fake)."""
 
@@ -41,6 +45,18 @@ class Db(Protocol):
 
     def delete(self, path: str) -> None:
         """Remove `path`."""
+        ...
+
+
+class ClaimDb(Db, Protocol):
+    """A `Db` that can also take a request before running it."""
+
+    def claim(self, path: str, owner: str) -> str:
+        """Mark the request at `path` as `owner`'s, atomically.
+
+        "new": taken now; "again": `owner` had already taken it; "no": it is
+        gone, changed under us (the phone withdrew it) or another PC's.
+        """
         ...
 
 
@@ -89,6 +105,7 @@ class Rtdb:
         value: object = None,
         query: dict[str, str] | None = None,
         stream: bool = False,
+        headers: dict[str, str] | None = None,
     ) -> Any:
         data = json.dumps(value).encode() if method == "PUT" else None
         request = urllib.request.Request(
@@ -96,16 +113,21 @@ class Rtdb:
         )
         if stream:
             request.add_header("Accept", "text/event-stream")
+        for name, header in (headers or {}).items():
+            request.add_header(name, header)
         timeout = STREAM_TIMEOUT_S if stream else TIMEOUT_S
         try:
             return self._open(request, timeout=timeout)
         except urllib.error.HTTPError as err:
-            raise RtdbError(f"{method} {path}: HTTP {err.code}") from None
+            kind = RtdbConflict if err.code == 412 else RtdbError
+            raise kind(f"{method} {path}: HTTP {err.code}") from None
         except (OSError, ValueError) as err:  # URLError, timeouts, bad URL
             raise RtdbError(f"{method} {path}: {type(err).__name__}") from None
 
     def _json(self, method: str, path: str, **kwargs: Any) -> Any:
-        response = self._call(method, path, **kwargs)
+        return self._read(method, path, self._call(method, path, **kwargs))
+
+    def _read(self, method: str, path: str, response: Any) -> Any:
         try:
             with response:
                 body = response.read()
@@ -121,6 +143,23 @@ class Rtdb:
     def put(self, path: str, value: object) -> Any:
         """Write `value`; the stored value comes back."""
         return self._json("PUT", path, value=value)
+
+    def claim(self, path: str, owner: str) -> str:
+        """`ClaimDb.claim` with RTDB's conditional write (`if-match`)."""
+        response = self._call("GET", path, headers={"X-Firebase-ETag": "true"})
+        etag = response.headers.get("ETag")
+        record = self._read("GET", path, response)
+        if not isinstance(record, dict) or not etag:
+            return "no"
+        holder = record.get("claimed")
+        if holder is not None:
+            return "again" if holder == owner else "no"
+        taken = {**record, "claimed": owner}
+        try:
+            self._json("PUT", path, value=taken, headers={"if-match": etag})
+        except RtdbConflict:
+            return "no"
+        return "new"
 
     def delete(self, path: str) -> None:
         """Remove `path` (absent is fine)."""

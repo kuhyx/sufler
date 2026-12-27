@@ -37,6 +37,15 @@ def _rows() -> list[dict[str, object]]:
     return [json.loads(line) for line in lines]
 
 
+def _outage_after_claim(db: FakeDb) -> None:
+    """The database goes away once the request is claimed and answered."""
+
+    def fail(path: str) -> None:
+        db.down = db.down or path.startswith("results/")
+
+    db.on_put = fail
+
+
 def test_the_done_log_is_redirected_in_tests(tmp_path: Path) -> None:
     assert done.DONE_FILE.parent == tmp_path
 
@@ -46,12 +55,12 @@ def test_a_failed_put_is_retried_from_the_log_however_old(
 ) -> None:
     relay = _relay(db, assist)
     request(db, "explain", {"selection": "x"})
-    db.down = True  # the outage starts after the phone published
+    _outage_after_claim(db)
     serve(relay)
     assert len(assist.calls) == 1
     assert db.get("results") is None and db.get(f"requests/{RID}") is not None
     assert [row["rid"] for row in _rows()] == [RID]
-    db.down = False
+    db.down, db.on_put = False, None
     db.server_ms += 30 * MIN_MS  # longer than the 10 min expiry
     serve(relay)
     assert len(assist.calls) == 1  # no second Claude call
@@ -76,9 +85,9 @@ def test_a_restarted_worker_puts_the_saved_answer_without_rerun(
     db: FakeDb, assist: FakeAssist
 ) -> None:
     request(db, "render_line", {"index": 1})
-    db.down = True
+    _outage_after_claim(db)
     serve(_relay(db, assist))
-    db.down = False
+    db.down, db.on_put = False, None
     db.server_ms += 11 * MIN_MS
     fresh = FakeAssist()
     serve(_relay(db, fresh))  # a new process: a new log instance, same disk
@@ -93,11 +102,11 @@ def test_an_expired_request_is_deleted_only_after_its_put(
     relay = _relay(db, assist)
     request(db, "explain", {"selection": "x"})
     db.server_ms += 11 * MIN_MS
-    db.down = True
+    _outage_after_claim(db)
     serve(relay)
     assert db.get(f"requests/{RID}") is not None  # kept until answered
     assert [row["rid"] for row in _rows()] == [RID]
-    db.down = False
+    db.down, db.on_put = False, None
     serve(relay)
     assert assist.calls == []
     assert result(db)["error"] == "expired"

@@ -6,11 +6,14 @@ import 'package:sufler/model/json.dart';
 @immutable
 class LineNote {
   /// Creates a note on [about] (the selected words) saying [text].
-  const new({required this.about, required this.text});
+  const new({required this.about, required this.text, this.by});
 
   /// Parses [json] produced by [toJson].
-  factory fromJson(Json json) =>
-      LineNote(about: json['about']! as String, text: json['text']! as String);
+  factory fromJson(Json json) => LineNote(
+    about: json['about']! as String,
+    text: json['text']! as String,
+    by: json['by'] as String?,
+  );
 
   /// The selected word or span the note explains.
   final String about;
@@ -18,6 +21,19 @@ class LineNote {
   /// The explanation.
   final String text;
 
+  /// Who answered when it was not the PC: `phoneClaude` or `phoneModel`.
+  final String? by;
+
   /// JSON form.
-  Json toJson() => {'about': about, 'text': text};
+  Json toJson() => {'about': about, 'text': text, 'by': ?by};
+
+  @override
+  bool operator ==(Object other) =>
+      other is LineNote &&
+      other.about == about &&
+      other.text == text &&
+      other.by == by;
+
+  @override
+  int get hashCode => Object.hash(about, text, by);
 }

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:phone_claude/phone_claude.dart' show AnsweredByLabel;
 import 'package:sufler/assist/ask.dart';
 import 'package:sufler/ui/lookup_text.dart';
 import 'package:sufler/ui/manual_explain.dart';
@@ -77,20 +78,34 @@ class _LookupSheetState extends State<LookupSheet> {
 
   Widget _answer(BuildContext context, Ask a) {
     final style = Theme.of(context).textTheme.bodyMedium;
-    if (a.answer case final text?) return Text(text, style: style);
+    if (a.answer case final text?) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(text, style: style),
+          if (a.by case final by?) AnsweredByLabel(by, languageCode: 'pl'),
+        ],
+      );
+    }
     if (a.error case final why?) {
-      return Icon(
-        Icons.error_outline,
-        semanticLabel: 'Nie udało się: $why',
-        size: 28,
+      return Column(
+        children: [
+          Icon(
+            Icons.error_outline,
+            semanticLabel: 'Nie udało się: $why',
+            size: 28,
+          ),
+          // What to do, when the phone was asked: an icon cannot say it.
+          if (a.fromPhone) Text(why, style: style),
+        ],
       );
     }
     if (a.offline) {
-      return const Row(
+      return Row(
         children: [
-          Icon(Icons.cloud_off),
-          SizedBox(width: AppSpacing.sm),
-          Expanded(child: Text(offlineAskMessage)),
+          const Icon(Icons.cloud_off),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(child: Text(a.reason ?? offlineAskMessage)),
         ],
       );
     }

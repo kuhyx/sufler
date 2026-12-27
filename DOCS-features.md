@@ -31,19 +31,12 @@
 
 | feature | how to reach it | expected outcome |
 |---|---|---|
-| open the last script | start the app with a script imported | that script's hub opens at once (the only script, if none remembered); back = library |
 | import a file | library -> "Importuj plik" (empty library) or "+" "Importuj" -> pick PDF/DOCX/ODT/TXT | script opens; first visit shows "Moje role" once; library tile `<file> · <n> kwestii`; IndexedDB `sufler/json` has `script/<sha256>`, `sufler/bytes` has `source/<sha256>` |
-| import a Google Doc | library -> "Link do Google Docs" -> paste -> "Importuj link" | as above; unshared doc shows the "not shared" message (DOCS-contract.md) |
-| re-import / newer parser | import the same file again, or open a script whose `meta/<id>` parserVersion is older | "Zaktualizowano parsowanie: <n> … przeniesione, <m> utraconych"; timings, recordings, grades, resume move to the new line indices |
 | old parse, no kept document | open a script stored before `source/<id>` was kept | Android: re-parsed from the file_picker cache copy, summary once, `source/<id>` stored; no copy (or web): no message, "Narzędzia" -> "Odśwież parsowanie: wskaż plik" -> pick the same file -> summary, item gone; another file: "To inny plik niż ten skrypt" |
-| delete a script | library -> tile trash "Usuń" -> confirm | tile gone, with its prefs, pack, recordings, source, backups |
 | The app keeps a copy | You start the app after a wipe. | The app brings back each script. |
 | pick roles | hub -> "Moje role": chips `<name> (<spoken lines>)`, "Grupy" checkboxes, "Piosenki" cards (singers, verse count, first 3 lyrics, "Pokaż cały tekst") | prefs `roles` saved; ticking a character pre-ticks its groups ("twoja grupa"); unticking it keeps them (untick by hand) |
 | learn | hub "Sceny" -> "Ucz się dalej: <section> · kwestia k" / "Zacznij naukę" / scene tile | rehearsal at the saved cue; a partner line is voiced (pack clip, else device TTS) with only its speaker's name + "mówi…" on screen (also "(<name>)" in the line above the next cue); its text shows only with "Pokaż tekst partnerów" or when it cannot be voiced (held for its reading time); stage directions always show; "Wstecz"/"Dalej" (desktop ←/→) step through partner and own lines alike, replaying a partner line; a partner song (2+ lyric lines with no own line between) or 3+ lines in a row by the same partner is ONE step: label "<singers> · <song title>" (+ "mówi…", text only as above), its lines played back to back, "kwestia k/N" and next/back move over it whole |
 | own line (learn by heart) | rehearsal reaches a line of a picked role | "Twoja kwestia" + countdown, own text hidden ("Mów z pamięci…", "… słucham" when listening); "Gotowe"/Space/end of speech -> "Jak poszło?" with the text revealed -> "Dobrze"/"Źle" (✓/✗; Enter = suggested grade); "Źle" hides the text again, replays the line before it and asks again ("Jeszcze raz — aż będzie dobrze") until "Dobrze" (only the first attempt counts; leaving and resuming mid-retry keeps the ✗: it resumes on that line still marked "Jeszcze raz", prefs `resume.retry`); listening on desktop also shows "Usłyszałem: „…”" + "Wygląda dobrze — Enter potwierdza ✓" / "Enter potwierdza ✗"; "Pauza x s" −/+ persists (an estimated pause shows "szacowane" under it until −/+ makes it manual); with "Piosenki i monologi w całości" on (default) an own song or 3+ own lines in a row are one "Twoja kwestia": one countdown (their pauses summed, no −/+, not listened to), the whole text revealed one line per row, one ✓/✗ stored for every line of it, "Źle" replays the last line of the step before |
-| only missed lines | hub "Sceny" -> "Tylko nieumiane (n)" | each line whose last first-attempt grade was ✗, with the line before it |
-| pure run | rehearse a whole scene/song with every own line "Dobrze" on the first try | its tile in "Sceny"/"Piosenki" shows the "Czysty przebieg" badge (prefs `pureRuns`) |
-| custom / cumulative range | "Sceny" -> "Własny zakres…" / "Narastająco…" -> pick lines | rehearsal over that range |
 | record timings | one tap: scene/song tile mic "Nagraj czasy: <title>", or "Narzędzia" -> "Czasy i nagrania" -> "Nagraj czasy" | "Kwestia k/N", "Przeczytaj na głos:" + the line, level meter, "Słucham…"; each take ends on silence, is saved ("Zapisano kwestię n: x s (+1 s pauzy)") and the next line follows; on desktop the take is sent to `/api/tts/transcribe` and a transcript matching a later line asks "To brzmi jak kolejna kwestia (k/N)" -> "Tak, zapisz tam" / "Powtórz tę"; a take the mic did not hear ("Nie słyszę mikrofonu.") or the switch "Bez mikrofonu: stuknij po każdej kwestii" hides the line and shows a big "Skończyłem": the time from the line coming up to the tap is saved as its pause ("Zapisano kwestię n: pauza x s", manual, no recording, an existing recording kept) and counts toward the "szacowane" estimate like a recording (prefs `tapSeconds`), and the walk goes on; at the first line of an own run (a song, or 3+ own lines in a row) "Nagraj w całości (n kwestie)" drops the line take and records the whole run nonstop (every line shown, pauses do not end it) until "Skończyłem"; the take is cut per line (desktop: by the transcript's word times; Android or no `words`: by syllables over the voiced part), each line gets its slice as its recording ("Zapisano w całości: n kwestie") and the walk goes on after the run; lines that already have a recording ask "k z tych kwestii ma już nagranie." -> "Nadpisz" / "Zachowaj istniejące"; no mic: "Nie nagrano w całości: brak mikrofonu", back to line by line; "Stop" -> "Gotowe: zapisano s z N" |
 | rehearsal settings | tab "Ustawienia próby": tempo, Nauka / Bez tekstu / Czytanie, "Pokaż tekst partnerów" (off by default), ✓/✗, listening, "Piosenki i monologi w całości" (on by default), loop | applied to the next rehearsal |
 | correct the text | tab "Narzędzia" -> "Popraw tekst" | speaker/kind/merge edits stored per script and logged in `edits/<id>`; the stored voice pack stays playable (re-stamped, only the corrected lines' clips dropped) |
@@ -55,29 +48,9 @@
 | generate voices | tab "Narzędzia" -> "Generuj głosy" (shown when `/api/tts/health` is 200) | progress bar; `/api/tts/jobs/<id>` polled; pack stored when done |
 | import a voice pack | tab "Narzędzia" -> "Importuj paczkę audio (.zip)" | "Głosy zapisane (<n> kwestii)"; a pack whose `fingerprint` differs from the parse: "Paczka głosów pochodzi z innej wersji tekstu — wygeneruj ponownie", not stored, never played |
 
-## The app keeps a copy
+## You find more rows here
 
-- The app saves each change to `/sdcard/Sufler` too.
-- A wipe of the app leaves that folder.
-- The folder holds the same flat files as the app.
-- The app asks you once for the right to read all files.
-- The list shows a cloud-off sign while that right is off.
-- You tap the sign to ask again.
-- `scripts/deploy.sh` gives the right with `appops`.
-- On start, the app adds each script that it lacks.
-- It adds the notes, roles, grades and the place you stopped.
-- It adds the line edits, the voice pack, your takes and the old copies.
-- It leaves each script that the app has as it is.
-- A fresh start never wipes the copy.
-- The copy also holds the Firebase key and the `relay` word.
-- The app puts them back when the phone drops them.
-- So you type nothing again.
-- The copy holds plain text, and you took that risk.
-- The app saves your sign-in to `/sdcard/kuhy-sync/login.json` too.
-- Other apps of mine read the same file.
-- On start, the app reads that file and puts your sign-in back.
-- It puts back your `relay` word too.
-- If the app cannot read that file, it asks you once for the right.
+[DOCS-features-more.md](DOCS-features-more.md) lists the rest.
 
 ## Core flows (desktop)
 

@@ -79,12 +79,47 @@ class RtdbClient {
     await _send('DELETE', path);
   }
 
+  /// [get] with the value's ETag, for [putIfMatch] and [deleteIfMatch].
+  Future<(Object?, String)> getTagged(String path) async {
+    final res = await _send(
+      'GET',
+      path,
+      headers: const {'X-Firebase-ETag': 'true'},
+    );
+    return (_decode(res), res.headers['etag'] ?? '');
+  }
+
+  /// Writes [value] only while [path] still has [etag]; false when it changed.
+  Future<bool> putIfMatch(String path, Object? value, String etag) =>
+      _ifMatch('PUT', path, etag, value);
+
+  /// Removes [path] only while it still has [etag]; false when it changed.
+  Future<bool> deleteIfMatch(String path, String etag) =>
+      _ifMatch('DELETE', path, etag);
+
+  Future<bool> _ifMatch(
+    String method,
+    String path,
+    String etag, [
+    Object? body,
+  ]) async {
+    try {
+      await _send(method, path, body: body, headers: {'if-match': etag});
+    } on RtdbError catch (e) {
+      if (e.status == 412) return false;
+      rethrow;
+    }
+    return true;
+  }
+
   Future<http.Response> _send(
     String method,
     String path, {
     Object? body,
+    Map<String, String> headers = const {},
   }) async {
     final request = http.Request(method, await _uri(path));
+    request.headers.addAll(headers);
     if (method == 'PUT') request.body = jsonEncode(body);
     final http.Response res;
     try {

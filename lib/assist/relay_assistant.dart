@@ -53,6 +53,8 @@ class RelayAssistant implements Assistant {
     this.explainTimeout = const Duration(seconds: 150),
     this.renderTimeout = const Duration(seconds: 180),
     this.presenceEvery = const Duration(seconds: 20),
+    this.claimWindow = const Duration(seconds: 10),
+    this.callTimeout = const Duration(seconds: 15),
   });
 
   /// REST client rooted at the database URL.
@@ -78,6 +80,14 @@ class RelayAssistant implements Assistant {
 
   /// How often [pcOnline] checks the PC's beat.
   final Duration presenceEvery;
+
+  /// How long [explainTracked] lets the PC claim a request before it takes
+  /// the request back.
+  final Duration claimWindow;
+
+  /// How long one database call of [explainTracked] or [withdraw] may take:
+  /// on a dead connection the phone answers instead.
+  final Duration callTimeout;
 
   Future<bool> _ensureSession() async =>
       await session.signedIn() || await session.signIn();
@@ -160,6 +170,144 @@ class RelayAssistant implements Assistant {
     }
     if (result case {'ok': true, 'text': final String text}) return text;
     throw AssistantError('PC nie wyjaśnił: ${result['error'] ?? 'błąd'}');
+  }
+
+  /// Whether a question can be sent now: signed in, unlocked, a fresh beat.
+  Future<bool> ready() async {
+    try {
+      return await sealer() != null && await _call(_probe());
+    } on Object {
+      return false;
+    }
+  }
+
+  /// Takes request [rid] back. True only when the PC never ran it and now
+  /// never will; false when it may have, or when that cannot be told.
+  Future<bool> withdraw(String rid) async {
+    try {
+      return await _withdraw(rid);
+    } on Object {
+      return false;
+    }
+  }
+
+  Future<bool> _withdraw(String rid) async {
+    final requestPath = '$relayRoot/requests/$rid';
+    // A worker before version 2 runs requests without claiming them.
+    final workers = await _call(rtdb.get('$relayRoot/presence'));
+    if (workers is Map &&
+        workers.values.any(
+          (w) => w is! Map || (int.tryParse('${w['version']}') ?? 0) < 2,
+        )) {
+      return false;
+    }
+    var (request, etag) = await _call(rtdb.getTagged(requestPath));
+    if (request == null) {
+      if (!await _bar(rid)) return false;
+      (request, etag) = await _call(rtdb.getTagged(requestPath));
+      // Still not there, and no answer took the bar's place meanwhile.
+      if (request == null) {
+        return _isBar(await _call(rtdb.get('$relayRoot/results/$rid')));
+      }
+    }
+    if (request is Map && request['claimed'] != null) return false;
+    return await _call(rtdb.deleteIfMatch(requestPath, etag));
+  }
+
+  /// Puts a bar in the place of request [rid]'s result, for a sending that
+  /// may still be on its way: the PC never runs a request that has a result.
+  /// False when an answer is there.
+  Future<bool> _bar(String rid) async {
+    final resultPath = '$relayRoot/results/$rid';
+    final (result, etag) = await _call(rtdb.getTagged(resultPath));
+    if (result != null) return _isBar(result);
+    return await _call(
+      rtdb.putIfMatch(resultPath, {'withdrawn': true, 'at': serverTime}, etag),
+    );
+  }
+
+  static bool _isBar(Object? result) =>
+      result is Map && result['withdrawn'] == true;
+
+  Future<T> _call<T>(Future<T> call) => call.timeout(callTimeout);
+
+  /// [explain] as request [rid], safe to fall back from: throws
+  /// [PcUnavailable] only when asking elsewhere cannot run it twice, else
+  /// [PcMayHaveRun]. With [send] false the request was sent earlier and is
+  /// only waited for. The result stays until [consume], so an app killed
+  /// before saving the answer reads it again.
+  Future<String> explainTracked(
+    Json payload, {
+    required String rid,
+    required bool send,
+  }) async {
+    final requestPath = '$relayRoot/requests/$rid';
+    final resultPath = '$relayRoot/results/$rid';
+    const silent = 'PC nie odpowiada.';
+    const unsure = 'PC mógł już przyjąć pytanie — czekam na jego odpowiedź.';
+    RelaySealer? seal;
+    try {
+      if (await _ensureSession()) seal = await sealer();
+    } on Object {
+      seal = null;
+    }
+    if (seal == null) {
+      if (send) throw const PcUnavailable(silent);
+      throw const PcMayHaveRun(unsure);
+    }
+    if (send) {
+      try {
+        final sealed = await seal.sealRequest(requestPath, {
+          'kind': 'explain',
+          'payload': jsonEncode(payload),
+          'deviceId': await deviceId(),
+          'ts': serverTime,
+        });
+        await _call(rtdb.put(requestPath, sealed));
+      } on Object {
+        // The write may have landed even though its reply did not.
+        if (await withdraw(rid)) throw const PcUnavailable(silent);
+        throw const PcMayHaveRun(unsure);
+      }
+    }
+    final deadline = DateTime.now().add(explainTimeout);
+    var takeBack = DateTime.now().add(send ? claimWindow : Duration.zero);
+    var wait = send;
+    while (true) {
+      if (wait) await Future<void>.delayed(pollEvery);
+      wait = true;
+      Object? result;
+      try {
+        result = await _call(rtdb.get(resultPath));
+      } on Object {
+        result = null; // Offline for a moment: poll again.
+      }
+      if (result is Map<String, Object?> && !_isBar(result)) {
+        final Json opened;
+        try {
+          opened = await seal.open(resultPath, result);
+        } on FormatException {
+          throw const AssistantError('PC nie wyjaśnił: nieczytelna odpowiedź');
+        }
+        if (opened case {'ok': true, 'text': final String text}) return text;
+        throw PcUnavailable('PC nie wyjaśnił: ${opened['error'] ?? 'błąd'}');
+      }
+      final late = !DateTime.now().isBefore(deadline);
+      if (late || !DateTime.now().isBefore(takeBack)) {
+        if (await withdraw(rid)) throw const PcUnavailable(silent);
+        if (late) throw const PcMayHaveRun(unsure);
+        takeBack = DateTime.now().add(claimWindow);
+      }
+    }
+  }
+
+  /// Drops the answered request [rid]'s result, once its note is saved.
+  Future<void> consume(String rid) async {
+    try {
+      await rtdb.delete('$relayRoot/results/$rid');
+    } on Object {
+      // The PC's GC removes it after 24 h.
+    }
   }
 
   @override

@@ -72,7 +72,9 @@ String _notesHtml(List<LineNote>? notes) => notes == null || notes.isEmpty
     ? ''
     : '<hr>${[for (final n in notes) _noteHtml(n)].join('<br>')}';
 
-String _noteHtml(LineNote n) => '<b>${_html(n.about)}</b>: ${_html(n.text)}';
+String _noteHtml(LineNote n) =>
+    '<b>${_html(n.about)}</b>: ${_html(n.text)}'
+    '${n.by == 'phoneModel' ? ' <i>(mały model: sprawdź)</i>' : ''}';
 
 String _cueHtml(ScriptLine cue, String speaker, String? sound) =>
     '<b>${_html(speaker)}:</b> ${_html(cue.text)}'

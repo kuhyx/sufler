@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:phone_claude/phone_claude.dart'
+    show AnsweredBy, AnsweredByLabel;
 import 'package:sufler/model/line_note.dart';
 import 'package:sufler/model/script.dart';
 
@@ -41,6 +43,9 @@ Future<void> showNotes(
               for (final n in e.value) ...[
                 Text('„${n.about}”', style: theme.titleSmall),
                 Text(n.text),
+                // A name from a newer version shows no label.
+                if (AnsweredBy.values.asNameMap()[n.by] case final by?)
+                  AnsweredByLabel(by, languageCode: 'pl'),
                 const SizedBox(height: AppSpacing.sm),
               ],
             ],

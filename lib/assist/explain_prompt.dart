@@ -1,18 +1,24 @@
-/// The explanation prompt for a chat of the visitor's own: the public site has
-/// no PC to ask. The wording is `tts/sufler_tts/explain_prompt.txt`, kept in
-/// step by `test/assist/explain_prompt_test.dart`.
+/// The explanation prompt for when there is no PC to ask: a chat of the
+/// visitor's own on the public site, or Claude on the phone. The wording is
+/// `tts/sufler_tts/explain_prompt.txt`, kept in step by
+/// `test/site/explain_prompt_test.dart`.
 library;
 
 import 'package:sufler/assist/assist_payload.dart';
 import 'package:sufler/model/json.dart';
 import 'package:sufler/model/script.dart';
 
-const _system = '''
+/// The system prompt, as the PC uses it.
+const explainSystem = '''
 Jesteś suflerem i trenerem pamięci aktora amatora, który uczy się roli na pamięć. Odpowiadasz wyłącznie po polsku, zwięźle, zwykłym tekstem: bez nagłówków, bez pogrubień, bez wstępów i bez pytań do aktora.''';
 
 /// The same question the PC would send, as one text to paste into a chat.
-String explainPrompt(Script script, int index, String selection) {
-  final p = explainPayload(script, index, selection);
+String explainPrompt(Script script, int index, String selection) =>
+    '$explainSystem\n\n'
+    '${explainUser(explainPayload(script, index, selection))}';
+
+/// The question itself, from an [explainPayload].
+String explainUser(Json p) {
   String render(Object? line) {
     final l = line! as Json;
     final who = (l['speakers']! as List<Object?>).join(', ');
@@ -26,8 +32,6 @@ String explainPrompt(Script script, int index, String selection) {
 
   final title = p['title']! as String;
   return '''
-$_system
-
 Sztuka: „${title.isEmpty ? 'bez tytułu' : title}”.
 
 Kwestie przed:

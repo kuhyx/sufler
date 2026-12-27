@@ -8,7 +8,7 @@ import 'package:sufler/storage/library.dart';
 import 'package:sufler/storage/line_edits.dart';
 
 /// Shown on a corrected line still said by device TTS.
-const String ttsUntilRendered = 'głos: syntezator do czasu wygenerowania';
+const String ttsUntilRendered = 'głos: syntezator, nagranie zrobi tylko PC';
 
 /// Corrected lines of [script] that should have a voice clip but do not:
 /// [pack] exists and lacks a clip for a spoken line in [edited].

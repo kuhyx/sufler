@@ -1,7 +1,9 @@
 import 'package:crdt_sync_flutter/crdt_sync_flutter.dart'
     show kE2ePassphraseKey, kSecureStorage, keystoreKeyCache;
+import 'package:phone_claude/phone_claude.dart';
 import 'package:sufler/assist/assistant.dart';
 import 'package:sufler/assist/device_id.dart';
+import 'package:sufler/assist/fallback_assistant.dart';
 import 'package:sufler/assist/firebase_config.dart';
 import 'package:sufler/assist/firebase_session.dart';
 import 'package:sufler/assist/google_sign_in.dart';
@@ -40,12 +42,17 @@ RelayKey? openRelayKey() => _key ??= RelayKey(
   cache: keystoreKeyCache(relayKeyScope),
 );
 
-/// Android: requests to the PC go through Firebase RTDB, sealed.
-Assistant openAssistant(Store store) => RelayAssistant(
-  rtdb: _client(),
-  deviceId: () => deviceId(store),
-  session: _firebase(),
-  sealer: openRelayKey()!.sealer,
+/// Android: requests to the PC go through Firebase RTDB, sealed; the phone
+/// (claude-phone) answers an explanation the PC cannot.
+Assistant openAssistant(Store store) => FallbackAssistant(
+  store: store,
+  phone: PhoneClaude.instance,
+  relay: RelayAssistant(
+    rtdb: _client(),
+    deviceId: () => deviceId(store),
+    session: _firebase(),
+    sealer: openRelayKey()!.sealer,
+  ),
 );
 
 // coverage:ignore-end

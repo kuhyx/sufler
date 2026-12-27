@@ -1,6 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:phone_claude/phone_claude.dart' show AnsweredBy;
+import 'package:sufler/assist/assist_error.dart';
+import 'package:sufler/assist/fallback_assistant.dart';
 import 'package:sufler/assist/pc_link.dart';
 import 'package:sufler/model/script.dart';
 import 'package:sufler/storage/library.dart';
@@ -65,8 +68,18 @@ class Ask extends ChangeNotifier {
   /// Why it failed for good, if it did.
   String? error;
 
-  void _state({bool offline = false, String? error}) {
+  /// Who answered, when it was the phone that could be asked.
+  AnsweredBy? by;
+
+  /// Whether [error] is the phone's own, with what to do about it.
+  bool fromPhone = false;
+
+  /// Why it is still waiting, when there is more to say than "PC offline".
+  String? reason;
+
+  void _state({bool offline = false, String? error, String? reason}) {
     this.offline = offline;
+    this.reason = reason;
     this.error = error;
     notifyListeners();
   }
@@ -83,6 +96,18 @@ class Ask extends ChangeNotifier {
 
   Future<void> _send(PendingAsk pending) async {
     if (!saved) await library.savePendingAsk(script.id, pending);
+    final assistant = link.assistant;
+    // A question already sent is settled there first, whatever became of
+    // claude-phone since.
+    if (assistant is FallbackAssistant &&
+        (await assistant.hasPhone() ||
+            await assistant.wasSent(script, index, selection))) {
+      return await _sendWithPhone(pending, assistant);
+    }
+    await _sendToPc(pending);
+  }
+
+  Future<void> _sendToPc(PendingAsk pending) async {
     for (var i = 0; i < askAttempts; i++) {
       if (link.online == false) {
         _state(offline: true);
@@ -95,13 +120,7 @@ class Ask extends ChangeNotifier {
           index: index,
           selection: selection,
         );
-        final note = LineNote(about: selection, text: text);
-        final prefs = await library.addNote(script.id, index, note);
-        await library.dropPendingAsk(script.id, pending);
-        answer = text;
-        _state();
-        onSaved?.call(prefs);
-        return;
+        return await _save(pending, text);
       } on Object catch (e) {
         // Online and still failing: the PC's own error, not a lost link.
         if (link.online ?? false) {
@@ -112,5 +131,66 @@ class Ask extends ChangeNotifier {
       }
     }
     _state(error: 'PC nie odpowiada');
+  }
+
+  /// Saves the note; [done] runs only once the question is no longer stored.
+  Future<void> _save(
+    PendingAsk pending,
+    String text, {
+    AnsweredBy? from,
+    Future<void> Function()? done,
+  }) async {
+    final note = LineNote(
+      about: selection,
+      text: text,
+      by: from == null || from == AnsweredBy.desktop ? null : from.name,
+    );
+    final prefs = saved
+        ? await library.addNoteOnce(script.id, index, note)
+        : await library.addNote(script.id, index, note);
+    await library.dropPendingAsk(script.id, pending);
+    await done?.call();
+    answer = text;
+    by = from;
+    _state();
+    onSaved?.call(prefs);
+  }
+
+  /// With claude-phone here nothing waits for the PC: an offline PC is
+  /// skipped, and only a question the PC may have run waits for it.
+  Future<void> _sendWithPhone(
+    PendingAsk pending,
+    FallbackAssistant assistant,
+  ) async {
+    while (true) {
+      try {
+        final got = await assistant.explainBy(
+          script: script,
+          index: index,
+          selection: selection,
+          pcOffline: link.online == false,
+        );
+        return await _save(pending, got.text, from: got.by, done: got.done);
+      } on PcMayHaveRun catch (e) {
+        _state(offline: true, reason: e.message);
+        await Future<void>.delayed(assistant.retryWait);
+      } on PhoneFailed catch (e) {
+        if (!await assistant.hasPhone()) {
+          return await _sendToPc(pending);
+        }
+        if (link.online ?? false) {
+          await library.dropPendingAsk(script.id, pending);
+          fromPhone = true;
+          return _state(error: e.message);
+        }
+        // Kept: asked again when the PC is back, or after a restart.
+        _state(offline: true, reason: '$offlineAskMessage. ${e.message}');
+        await link.back;
+      } on Object catch (e) {
+        await library.dropPendingAsk(script.id, pending);
+        return _state(error: '$e');
+      }
+      _state();
+    }
   }
 }

@@ -13,7 +13,8 @@ and per device. Source of truth: `lib/model/` and `lib/storage/`.
  "resume": {"label": "Scena 3", "start": 120, "end": 240, "position": 7,
             "mode": "range", "line": 131, "retry": true},
  "rolesAsked": true, "pureRuns": ["scena-3"],
- "notes": {"<line-index>": [{"about": "Wilku", "text": "<explanation>"}]}}
+ "notes": {"<line-index>": [{"about": "Wilku", "text": "<explanation>",
+                             "by": "phoneClaude"}]}}
 ```
 
 - Every field is optional: prefs written by older versions load unchanged.
@@ -27,6 +28,8 @@ and per device. Source of truth: `lib/model/` and `lib/storage/`.
   answer. Omitted when empty; moved with the line on re-parse like
   `knowledge` (a line that is gone takes its notes into `backup/`). They go on
   the back of the line's Anki card (`<hr>`, then `<b>about</b>: text` each).
+- A note can hold `by`, and [DOCS-fallback.md](DOCS-fallback.md) tells you more.
+- The app keeps `sent/<id>` too, and it moves with the lines.
 - `resume`: the last rehearsal (line range, `mode` `range` or `missed`) and
   the cue position reached; the app offers to continue there. `line` is
   the script line of that cue (its first line, for a run) and is what

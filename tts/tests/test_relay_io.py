@@ -87,6 +87,70 @@ def test_parse_sse_events() -> None:
     ]
 
 
+class Reply(io.BytesIO):
+    def __init__(self, body: object, etag: str | None) -> None:
+        super().__init__(json.dumps(body).encode())
+        self.headers = {"ETag": etag} if etag else {}
+
+
+class ClaimOpener:
+    """GET gives `record` with its ETag; PUT fails with `refuse` if set."""
+
+    def __init__(
+        self, record: object, etag: str | None = "e1", refuse: int | None = None
+    ) -> None:
+        self.record, self.etag, self.refuse = record, etag, refuse
+        self.seen: list[urllib.request.Request] = []
+
+    def __call__(self, request: urllib.request.Request, timeout: float) -> Any:
+        self.seen.append(request)
+        if request.get_method() == "GET":
+            return Reply(self.record, self.etag)
+        if self.refuse is not None:
+            raise urllib.error.HTTPError("u", self.refuse, "no", Message(), None)
+        return Reply(None, None)
+
+
+def test_claim_writes_the_owner_only_if_unchanged() -> None:
+    opener = ClaimOpener({"ts": 1})
+    assert (
+        Rtdb("https://db.example/", lambda: TOKEN, opener=opener).claim(
+            "requests/r1", "pc"
+        )
+        == "new"
+    )
+    get, put = opener.seen
+    assert get.get_header("X-firebase-etag") == "true"
+    assert put.get_header("If-match") == "e1"
+    assert isinstance(put.data, bytes) and json.loads(put.data) == {
+        "ts": 1,
+        "claimed": "pc",
+    }
+
+
+@pytest.mark.parametrize(
+    ("opener", "outcome"),
+    [
+        (ClaimOpener(None), "no"),
+        (ClaimOpener({"ts": 1}, etag=None), "no"),
+        (ClaimOpener({"claimed": "pc"}), "again"),
+        (ClaimOpener({"claimed": "other"}), "no"),
+        (ClaimOpener({"ts": 1}, refuse=412), "no"),
+    ],
+)
+def test_claim_that_does_not_take(opener: ClaimOpener, outcome: str) -> None:
+    db = Rtdb("https://db.example/", lambda: TOKEN, opener=opener)
+    assert db.claim("requests/r1", "pc") == outcome
+
+
+def test_claim_fails_loudly_on_another_refusal() -> None:
+    opener = ClaimOpener({"ts": 1}, refuse=401)
+    with pytest.raises(RtdbError):
+        Rtdb("https://db.example/", lambda: TOKEN, opener=opener).claim(
+            "requests/r1", "pc"
+        )
+
+
 class NullAssist:
     def explain(self, body: object) -> str:
         raise AssertionError("not called")

@@ -72,6 +72,16 @@ class FakeDb:
             parent[key] = stored
         return stored
 
+    def claim(self, path: str, owner: str) -> str:
+        record = self.get(path)
+        if not isinstance(record, dict):
+            return "no"
+        holder = record.get("claimed")
+        if holder is not None:
+            return "again" if holder == owner else "no"
+        self.put(path, {**record, "claimed": owner})
+        return "new"
+
     def delete(self, path: str) -> None:
         if self.down:
             raise RtdbError(f"DELETE {path}: 503")

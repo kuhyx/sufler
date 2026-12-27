@@ -58,11 +58,13 @@ Under `/sufler` in the shared kuhy-syncs database (rules: the sync uid only):
 sufler/requests/{rid}   {"kind": "explain" | "render_line",
                          "payload": "<the HTTP body above, JSON-encoded>",   (sealed)
                          "deviceId": "<phone install uuid>",
-                         "ts": {".sv": "timestamp"}}
+                         "ts": {".sv": "timestamp"},
+                         "claimed": "<pc device id>"}   (the PC adds it)
 sufler/results/{rid}    {"ok": true, "text": "..."}            (explain)
                         {"ok": true, "audioB64": "<ogg, base64>"} (render_line)
                         {"ok": false, "error": "<reason>"}
                         + "at": <server ms>     (text/audioB64/error sealed)
+                        {"withdrawn": true, "at"}  (a bar the phone puts)
 sufler/presence/{pc}    {"beat": <server ms>, "host", "pid", "started", "version"}
 sufler/clients/{dev}    {"seen": <server ms>}   (the phone's server-clock probe)
 sufler/e2e              "<e2e header JSON>"     (salt, Argon2id cost, check MAC)
@@ -95,6 +97,13 @@ sufler/e2e              "<e2e header JSON>"     (salt, Argon2id cost, check MAC)
   rewritten without settled rows (request deleted) and rows over 48 h old.
 - Errors never carry the URL (`?auth=<idToken>` is in it), only method,
   path and status.
+
+## The phone helps you when the PC fails
+
+The phone can then ask Claude on its own.
+[DOCS-fallback.md](DOCS-fallback.md) tells you how that works.
+The PC must mark a request with `claimed` before it runs it.
+The net store keeps that mark in clear text.
 
 ## E2E
 

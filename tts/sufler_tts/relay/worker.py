@@ -7,6 +7,9 @@ into RTDB and polls for the result (DOCS-contract.md "Relay"). This worker:
   and so does a timer every 60 s (a dropped stream loses nothing);
 * answers each rid once, on a small thread pool (an explanation never
   waits behind a clip), with the same `Assist` the HTTP endpoints use;
+* claims a request (a conditional write) before running it: one the phone
+  withdrew is skipped, and one claimed earlier but never answered (a crash)
+  gets an error instead of a second run;
 * never re-runs a rid that already has a result: each answer is fsynced to
   the done-log (`relay/done.py`) before its PUT, so a failed PUT or a
   restart re-PUTs the saved answer, however old the request is by then;
@@ -36,14 +39,15 @@ from typing import Any, Final, Protocol
 
 from sufler_tts.assist_error import AssistError
 from sufler_tts.relay import done as done_log
-from sufler_tts.relay.rtdb import SERVER_TIME, Db, RtdbError
+from sufler_tts.relay.rtdb import SERVER_TIME, ClaimDb, RtdbError
 
 MAX_AGE_MS: Final = 10 * 60 * 1000
 GC_AGE_MS: Final = 24 * 3600 * 1000
 BEAT_S: Final = 30.0
 RESCAN_S: Final = 60.0
 GC_S: Final = 600.0
-VERSION: Final = "1"
+# 2: a request is claimed before it runs, so a phone may safely withdraw one.
+VERSION: Final = "2"
 _RID: Final = re.compile(r"[A-Za-z0-9_-]{16,64}")
 _logger = logging.getLogger(__name__)
 
@@ -81,7 +85,7 @@ class Relay:
 
     def __init__(
         self,
-        db: Db,
+        db: ClaimDb,
         assist: AssistLike,
         device: str,
         *,
@@ -175,11 +179,24 @@ class Relay:
             saved = self.done.get(rid)
             if self.db.get(path) is None:
                 if saved is None:
+                    claim = self.db.claim(f"requests/{rid}", self.device)
+                    if claim == "no":  # withdrawn (the phone asked elsewhere)
+                        return
+                    answer = (
+                        self._answer(rid, req)
+                        if claim == "new"
+                        else self._interrupted(rid)
+                    )
                     now = int(self.clock() * 1000)
-                    saved = self.done.add(rid, self._answer(rid, req), now)
+                    saved = self.done.add(rid, answer, now)
                 self.db.put(path, saved)
         self.db.delete(f"requests/{rid}")
         self.done.settle(rid)
+
+    def _interrupted(self, rid: str) -> dict[str, Any]:
+        """For a request claimed before but never answered: not run again."""
+        answer = {"ok": False, "error": "przerwane na PC", "at": SERVER_TIME}
+        return self.sealer().seal_result(f"results/{rid}", answer)
 
     def _answer(self, rid: str, req: object) -> dict[str, Any]:
         """The sealed result for one request: served, refused or `expired`."""

@@ -13,10 +13,10 @@ packages:
     dependency: "direct main"
     description:
       name: archive
-      sha256: "57670d6054bd89d25a1ad52c56ffb8e126e2bef28302e0d36c9a1368a7e74cce"
+      sha256: "391f231752160a87b9952569cbc03a4001a7bd8782fa9429ea6c4bde077af9b9"
       url: "https://pub.dev"
     source: hosted
-    version: "4.8.0"
+    version: "4.8.3"
   args:
     dependency: transitive
     description:
@@ -485,11 +485,11 @@ packages:
     dependency: "direct main"
     description:
       path: "kuhy_credit/flutter"
-      ref: "kuhy-credit-v0.3.7"
-      resolved-ref: "3b3759a117d3b5d2d93a81660e0f2b006447e7b2"
+      ref: "kuhy-credit-v0.4.4"
+      resolved-ref: d8663175f75bc85b156fb84ac37ccbc8519b8647
       url: "https://github.com/kuhyx/utils"
     source: git
-    version: "0.3.7"
+    version: "0.4.4"
   leak_tracker:
     dependency: transitive
     description:
@@ -682,6 +682,15 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "7.3.0"
+  phone_claude:
+    dependency: "direct main"
+    description:
+      path: phone_claude
+      ref: "phone_claude-v0.1.0"
+      resolved-ref: "5771b490fbff0eb975b9ba2752eb63d73021f147"
+      url: "https://github.com/kuhyx/utils"
+    source: git
+    version: "0.1.0"
   platform:
     dependency: transitive
     description:
