@@ -259,7 +259,9 @@ void main() {
     expect(deck.cards.map((c) => c.back).join(), contains('sprawdź'));
   });
 
-  test('online and the phone fails too: said, and dropped', () async {
+  test('the PC refused and the phone fails: said, and dropped', () async {
+    presence();
+    pcAnswers({'ok': false, 'error': 'claude nie działa'});
     phone.onAsk = (_) => throw const PhoneClaudeException('not_logged_in');
     final a = ask();
     online.add(true);
@@ -407,6 +409,10 @@ void main() {
     await expectLater(explain(), throwsA(isA<PcMayHaveRun>()));
     phone.error = const PhoneClaudeException('not_installed');
     assistant = build();
+    await library.savePendingAsk(script.id, (
+      index: _index,
+      selection: _selection,
+    ));
     final a = ask(saved: true);
     await until(() => a.reason != null);
     await pcAnswer(requestPath(), {'ok': true, 'text': 'z PC'});

@@ -50,14 +50,14 @@ String phoneFailureText(PhoneClaudeException failure) {
     'not_set_up' => 'Telefon: otwórz aplikację Claude i dokończ instalację.',
     'limit' =>
       'Telefon: limit Claude wyczerpany'
-          '${until(resets)}.',
-    'offline' => 'Telefon nie ma internetu.',
+          '${until(resets)} — spróbuj później.',
+    'offline' => 'Telefon nie ma internetu — włącz go.',
     'no_local_model' =>
       'Telefon nie ma małego modelu: pobierze się przez Wi-Fi (4 GB wolne).',
     'not_allowed' =>
       'Aplikacja Claude odrzuca Suflera: zainstaluj wydaną wersję.',
     'busy_update' => 'Aplikacja Claude się aktualizuje — spróbuj za chwilę.',
-    _ => 'Telefon nie odpowiedział (${failure.code}).',
+    _ => 'Telefon nie odpowiedział (${failure.code}) — spróbuj ponownie.',
   };
 }
 
@@ -77,7 +77,7 @@ Future<PhoneAnswer> explainOnPhone(
     );
   }
   if (answer.text.trim().isEmpty) {
-    throw const PhoneFailed('Telefon dał pustą odpowiedź.');
+    throw const PhoneFailed('Telefon dał pustą odpowiedź — spróbuj ponownie.');
   }
   return answer;
 }

@@ -43,6 +43,19 @@ Without `claude-phone`, the app asks the PC as it did before.
 - The app marks the small model as less sure.
 - A note from the PC has no `by`.
 
+## The app keeps one ask per text
+
+- When you ask again, the app runs the same ask.
+- The app keeps your ask when the PC says no word.
+- It drops it when the PC gave a fault and the phone fails.
+- The app keeps it while the phone may still run it.
+- The app keeps each send mark `put` in `sent/<id>`.
+- With that mark, the app tells you the PC lost its text.
+- The app does not run that ask once more.
+- After `30 min`, the app stops the old phone run.
+- Then it asks the PC first again.
+- When the stop fails, the app asks the phone again.
+
 ## Both sides use one prompt
 
 The phone fills the same prompt as the PC.

@@ -56,7 +56,7 @@ dependencies:
   phone_claude:
     git:
       url: https://github.com/kuhyx/utils
-      ref: phone_claude-v0.1.0
+      ref: phone_claude-v0.1.1
       path: phone_claude
   record: 7.2.0
   share_plus: 13.3.1

@@ -19,7 +19,17 @@ class AssistantError implements Exception {
 /// is safe to ask somewhere else.
 class PcUnavailable extends AssistantError {
   /// Creates the error.
-  const new(super.message);
+  const new(super.message, {this.answered = false});
+
+  /// Whether the PC itself replied with this error (not just silent).
+  final bool answered;
+}
+
+/// The PC took the question and its answer is gone: never run it again.
+class PcAnswerLost extends AssistantError {
+  /// Creates the error.
+  const new()
+    : super('PC wziął to pytanie, ale odpowiedź przepadła — zapytaj ponownie.');
 }
 
 /// The PC may be running (or have run) the question: asking elsewhere could
@@ -32,7 +42,10 @@ class PcMayHaveRun extends AssistantError {
 /// The phone could not answer either.
 class PhoneFailed extends AssistantError {
   /// Creates the error.
-  const new(super.message, {this.mayStillRun = false});
+  const new(super.message, {this.mayStillRun = false, this.pcRefused = false});
+
+  /// Whether the PC had already refused this question with its own error.
+  final bool pcRefused;
 
   /// Whether the phone may still be working on it.
   final bool mayStillRun;

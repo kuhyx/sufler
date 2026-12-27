@@ -71,8 +71,7 @@ class RehearsalAssist extends ChangeNotifier {
     notes = (await lib.loadPrefs(script.id)).notes;
     final stored = await lib.pendingAsks(script.id);
     if (_disposed) return;
-    final inFlight = lib.asksInFlight(script.id);
-    for (final a in stored.where((a) => !inFlight.contains(a))) {
+    for (final a in stored) {
       _resumed.add(_ask(a.selection, a.index, saved: true));
     }
     _voices = LineVoices(

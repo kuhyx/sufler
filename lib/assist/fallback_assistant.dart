@@ -23,6 +23,9 @@ typedef Explanation = ({
   Future<void> Function() done,
 });
 
+/// No phone run lives this long (one takes about 15 minutes at most).
+const Duration phoneRunMax = Duration(minutes: 30);
+
 /// [relay] with the phone behind it.
 class FallbackAssistant implements Assistant {
   /// Creates it.
@@ -87,12 +90,21 @@ class FallbackAssistant implements Assistant {
     Json payload, {
     required bool pcOffline,
   }) async {
-    final entry = await store.sentAsk(scriptId, ask);
+    var entry = await store.sentAsk(scriptId, ask);
     Future<void> remember(Json? to) => store.rememberSentAsk(scriptId, ask, to);
     Future<void> forget() => remember(null);
     if (entry case {'text': final String text, 'by': final String by}) {
       return (text: text, by: AnsweredBy.values.byName(by), done: forget);
     }
+    final now = DateTime.now().millisecondsSinceEpoch;
+    if (entry?['phone'] case final String old
+        when now - (entry?['at'] as int? ?? 0) > phoneRunMax.inMilliseconds &&
+            await phone.cancel(old)) {
+      // The phone no longer runs it: the PC is asked first again.
+      await forget();
+      entry = null;
+    }
+    var refused = entry?['refused'] == true;
     var phoneId = entry?['phone'] as String?;
     var rid = entry?['rid'] as String?;
     if (phoneId == null) {
@@ -106,6 +118,8 @@ class FallbackAssistant implements Assistant {
             payload,
             rid: sent,
             send: send,
+            landed: entry?['put'] == true,
+            onLanded: () => remember({'rid': sent, 'put': true}),
           );
           return (
             text: text,
@@ -115,8 +129,9 @@ class FallbackAssistant implements Assistant {
               await relay.consume(sent);
             },
           );
-        } on PcUnavailable {
+        } on PcUnavailable catch (e) {
           // Safe to ask the phone.
+          refused = e.answered;
         } on PcMayHaveRun {
           rethrow;
         } on AssistantError {
@@ -125,7 +140,11 @@ class FallbackAssistant implements Assistant {
         }
       }
       phoneId = phoneUlid();
-      await remember({'phone': phoneId});
+      await remember({
+        'phone': phoneId,
+        'at': now,
+        if (refused) 'refused': true,
+      });
     }
     final PhoneAnswer answer;
     try {
@@ -133,7 +152,11 @@ class FallbackAssistant implements Assistant {
     } on PhoneFailed catch (e) {
       // The same id joins a run that is still going, so it stays.
       if (!e.mayStillRun) await forget();
-      rethrow;
+      throw PhoneFailed(
+        e.message,
+        mayStillRun: e.mayStillRun,
+        pcRefused: refused,
+      );
     }
     // The phone keeps no answer: one lost here would be asked for again.
     await remember({

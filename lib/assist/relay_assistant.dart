@@ -183,15 +183,19 @@ class RelayAssistant implements Assistant {
 
   /// Takes request [rid] back. True only when the PC never ran it and now
   /// never will; false when it may have, or when that cannot be told.
-  Future<bool> withdraw(String rid) async {
+  /// With [landed] (the request is known to have arrived) a request and
+  /// result both gone throw [PcAnswerLost]: the PC ran it and cleaned up.
+  Future<bool> withdraw(String rid, {bool landed = false}) async {
     try {
-      return await _withdraw(rid);
+      return await _withdraw(rid, landed: landed);
+    } on PcAnswerLost {
+      rethrow;
     } on Object {
       return false;
     }
   }
 
-  Future<bool> _withdraw(String rid) async {
+  Future<bool> _withdraw(String rid, {required bool landed}) async {
     final requestPath = '$relayRoot/requests/$rid';
     // A worker before version 2 runs requests without claiming them.
     final workers = await _call(rtdb.get('$relayRoot/presence'));
@@ -203,6 +207,9 @@ class RelayAssistant implements Assistant {
     }
     var (request, etag) = await _call(rtdb.getTagged(requestPath));
     if (request == null) {
+      if (landed && await _call(rtdb.get('$relayRoot/results/$rid')) == null) {
+        throw const PcAnswerLost();
+      }
       if (!await _bar(rid)) return false;
       (request, etag) = await _call(rtdb.getTagged(requestPath));
       // Still not there, and no answer took the bar's place meanwhile.
@@ -240,7 +247,10 @@ class RelayAssistant implements Assistant {
     Json payload, {
     required String rid,
     required bool send,
+    bool landed = false,
+    Future<void> Function()? onLanded,
   }) async {
+    var arrived = landed;
     final requestPath = '$relayRoot/requests/$rid';
     final resultPath = '$relayRoot/results/$rid';
     const silent = 'PC nie odpowiada.';
@@ -253,7 +263,7 @@ class RelayAssistant implements Assistant {
     }
     if (seal == null) {
       if (send) throw const PcUnavailable(silent);
-      throw const PcMayHaveRun(unsure);
+      throw const PcMayHaveRun('$unsure Sprawdź Ustawienia → Połącz z PC.');
     }
     if (send) {
       try {
@@ -269,6 +279,8 @@ class RelayAssistant implements Assistant {
         if (await withdraw(rid)) throw const PcUnavailable(silent);
         throw const PcMayHaveRun(unsure);
       }
+      arrived = true;
+      await onLanded?.call();
     }
     final deadline = DateTime.now().add(explainTimeout);
     var takeBack = DateTime.now().add(send ? claimWindow : Duration.zero);
@@ -290,11 +302,16 @@ class RelayAssistant implements Assistant {
           throw const AssistantError('PC nie wyjaśnił: nieczytelna odpowiedź');
         }
         if (opened case {'ok': true, 'text': final String text}) return text;
-        throw PcUnavailable('PC nie wyjaśnił: ${opened['error'] ?? 'błąd'}');
+        throw PcUnavailable(
+          'PC nie wyjaśnił: ${opened['error'] ?? 'błąd'}',
+          answered: opened['error'] != 'expired',
+        );
       }
       final late = !DateTime.now().isBefore(deadline);
       if (late || !DateTime.now().isBefore(takeBack)) {
-        if (await withdraw(rid)) throw const PcUnavailable(silent);
+        if (await withdraw(rid, landed: arrived)) {
+          throw const PcUnavailable(silent);
+        }
         if (late) throw const PcMayHaveRun(unsure);
         takeBack = DateTime.now().add(claimWindow);
       }

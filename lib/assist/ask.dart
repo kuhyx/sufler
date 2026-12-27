@@ -23,20 +23,51 @@ const int askAttempts = 5;
 /// the line whenever it arrives ([onSaved] gets the prefs then). A question
 /// is stored under `asks/<id>` the moment it is asked and dropped once
 /// answered or refused by the PC, so an app restart never loses it
-/// (`RehearsalAssist.load` asks the stored ones again).
+/// (`RehearsalAssist.load` asks the stored ones again). There is one open
+/// Ask per question: asking it again returns that one and retries it at once.
 class Ask extends ChangeNotifier {
-  /// Sends the question at once.
-  new({
+  /// Sends the question at once, or retries the open one.
+  factory({
+    required PcLink link,
+    required ScriptLibrary library,
+    required Script script,
+    required int index,
+    required String selection,
+    ValueChanged<RehearsalPrefs>? onSaved,
+    bool saved = false,
+  }) {
+    final open = _open[link] ??= {};
+    final key = '${script.id}/$index/$selection';
+    var ask = open[key];
+    if (ask == null) {
+      ask = open[key] = Ask._(
+        link: link,
+        library: library,
+        script: script,
+        index: index,
+        selection: selection,
+        saved: saved,
+      );
+      unawaited(
+        ask._run().whenComplete(() => open.removeWhere((k, _) => k == key)),
+      );
+    } else if (!(ask._wake?.isCompleted ?? true)) {
+      ask._wake!.complete();
+    }
+    if (onSaved != null) ask._onSaved.add(onSaved);
+    return ask;
+  }
+
+  new _({
     required this.link,
     required this.library,
     required this.script,
     required this.index,
     required this.selection,
-    this.onSaved,
-    this.saved = false,
-  }) {
-    unawaited(_run());
-  }
+    required this.saved,
+  });
+
+  static final _open = Expando<Map<String, Ask>>();
 
   /// The PC side.
   final PcLink link;
@@ -57,7 +88,10 @@ class Ask extends ChangeNotifier {
   final bool saved;
 
   /// Called with the prefs once the note is saved.
-  final ValueChanged<RehearsalPrefs>? onSaved;
+  final _onSaved = <ValueChanged<RehearsalPrefs>>[];
+
+  /// Completed by asking again, to end a wait early.
+  Completer<void>? _wake;
 
   /// Waiting for the PC to come back.
   bool offline = false;
@@ -86,15 +120,6 @@ class Ask extends ChangeNotifier {
 
   Future<void> _run() async {
     final pending = (index: index, selection: selection);
-    final inFlight = library.asksInFlight(script.id)..add(pending);
-    try {
-      await _send(pending);
-    } finally {
-      inFlight.remove(pending);
-    }
-  }
-
-  Future<void> _send(PendingAsk pending) async {
     if (!saved) await library.savePendingAsk(script.id, pending);
     final assistant = link.assistant;
     // A question already sent is settled there first, whatever became of
@@ -153,7 +178,9 @@ class Ask extends ChangeNotifier {
     answer = text;
     by = from;
     _state();
-    onSaved?.call(prefs);
+    for (final tell in _onSaved) {
+      tell(prefs);
+    }
   }
 
   /// With claude-phone here nothing waits for the PC: an offline PC is
@@ -173,24 +200,40 @@ class Ask extends ChangeNotifier {
         return await _save(pending, got.text, from: got.by, done: got.done);
       } on PcMayHaveRun catch (e) {
         _state(offline: true, reason: e.message);
-        await Future<void>.delayed(assistant.retryWait);
+        await _pause(Future<void>.delayed(assistant.retryWait));
       } on PhoneFailed catch (e) {
         if (!await assistant.hasPhone()) {
           return await _sendToPc(pending);
         }
-        if (link.online ?? false) {
+        if (e.mayStillRun) {
+          // Kept: the same id joins the run that may still be going.
+          _state(offline: true, reason: e.message);
+          await _pause(Future<void>.delayed(assistant.retryWait));
+        } else if (e.pcRefused) {
           await library.dropPendingAsk(script.id, pending);
           fromPhone = true;
           return _state(error: e.message);
+        } else {
+          // Kept: asked again when the PC is back, or after a restart.
+          link.lost();
+          _state(offline: true, reason: '$offlineAskMessage. ${e.message}');
+          await _pause(link.back);
         }
-        // Kept: asked again when the PC is back, or after a restart.
-        _state(offline: true, reason: '$offlineAskMessage. ${e.message}');
-        await link.back;
       } on Object catch (e) {
         await library.dropPendingAsk(script.id, pending);
         return _state(error: '$e');
       }
+      // A re-parse moved or removed the question while it waited.
+      if (!(await library.pendingAsks(script.id)).contains(pending)) {
+        return _state(error: 'Tekst się zmienił — zapytaj ponownie.');
+      }
       _state();
     }
+  }
+
+  /// Waits for [wait], or less when the question is asked again.
+  Future<void> _pause(Future<void> wait) {
+    final wake = _wake = Completer<void>();
+    return Future.any([wait, wake.future]);
   }
 }

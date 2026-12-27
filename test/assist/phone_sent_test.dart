@@ -10,8 +10,8 @@ void main() {
     String say(String code, [DateTime? at]) =>
         phoneFailureText(PhoneClaudeException(code, '', at));
     expect(say('not_set_up'), contains('instalację'));
-    expect(say('limit'), 'Telefon: limit Claude wyczerpany.');
-    expect(say('limit', DateTime(2027, 1, 1, 7, 5)), endsWith('do 07:05.'));
+    expect(say('limit'), 'Telefon: limit Claude wyczerpany — spróbuj później.');
+    expect(say('limit', DateTime(2027, 1, 1, 7, 5)), contains('do 07:05'));
     expect(say('no_local_model'), contains('Wi-Fi'));
     expect(say('not_allowed'), contains('wydaną'));
     expect(say('busy_update'), contains('aktualizuje'));

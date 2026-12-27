@@ -5,8 +5,6 @@ import 'package:sufler/storage/library.dart';
 /// interleaves (per library: another store's writes do not wait on it).
 final _askWrites = Expando<Map<String, Future<void>>>();
 
-final _inFlight = Expando<Map<String, Set<PendingAsk>>>();
-
 /// A "Zapytaj Claude" question not yet answered: the line it is about and
 /// the words asked about.
 typedef PendingAsk = ({int index, String selection});
@@ -27,11 +25,6 @@ extension PendingAsks on ScriptLibrary {
       (a) => (index: a['index']! as int, selection: a['selection']! as String),
     );
   }
-
-  /// Questions of script [id] an `Ask` is sending in this app run (live,
-  /// so a stored one is not sent a second time).
-  Set<PendingAsk> asksInFlight(String id) =>
-      (_inFlight[this] ??= {})[id] ??= {};
 
   /// Stores [ask] for script [id] (a no-op when already stored), after
   /// every earlier write of this script's questions.
