@@ -101,7 +101,7 @@ class RunTake {
   int existing = 0;
 
   /// What came of the take ("Zapisano…", or why nothing).
-  String? note;
+  String? spoken;
 
   bool _cancelled = false;
   final Completer<void> _end = Completer<void>();
@@ -114,14 +114,14 @@ class RunTake {
     required void Function() ask,
   }) async {
     if (!await mic.start()) {
-      note = 'Nie nagrano w całości: brak mikrofonu';
+      spoken = 'Nie nagrano w całości: brak mikrofonu';
       return null;
     }
     await _end.future;
     final wav = await mic.stop();
     if (_cancelled) return null;
     if (wav == null || wavSeconds(wav) <= 0) {
-      note = 'Nie nagrano w całości: nic nie słychać';
+      spoken = 'Nie nagrano w całości: nic nie słychać';
       return null;
     }
     final heard = await mic.transcribe?.call(wav);

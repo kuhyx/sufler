@@ -63,7 +63,7 @@ class _ScriptScreenState extends State<ScriptScreen> {
       debugPrint('re-parse of $_id failed: $e');
     }
     await _load();
-    if (note != null && mounted) showDone(context, note);
+    if (note != null && mounted) showDone(context, spoken: note);
     await _svc.library.rememberScript(_id);
     // First visit with no roles: show the roles screen once.
     if (!mounted || _prefs.roles.isNotEmpty || _prefs.rolesAsked) return;
@@ -198,7 +198,7 @@ class _ScriptScreenState extends State<ScriptScreen> {
       final note = await refreshFromFile(_svc, _id);
       if (note == null) return;
       await _load();
-      if (mounted) showDone(context, note);
+      if (mounted) showDone(context, spoken: note);
     } on Object catch (e) {
       final why = e is FormatException ? e.message : '$e';
       if (mounted) showFailure(context, 'Nie odświeżono parsowania: $why');
@@ -228,11 +228,17 @@ class _ScriptScreenState extends State<ScriptScreen> {
       canRender: _canRender,
       onRoles: () => _push(RolesScreen(scriptId: _id)),
       onStart: _start,
-      onMissed: () => _start(
-        LineRange(0, script.lines.length - 1),
-        'Tylko nieumiane',
-        missedOnly: true,
-      ),
+      onMissed: () {
+        // Never painted: this walk's app bar shows a glyph.
+        const spoken = 'Tylko nieumiane';
+        unawaited(
+          _start(
+            LineRange(0, script.lines.length - 1),
+            spoken,
+            missedOnly: true,
+          ),
+        );
+      },
       onResume: _resume,
       onRecord: _record,
       onPick: _pick,

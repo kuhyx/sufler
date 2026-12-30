@@ -129,7 +129,7 @@ void main() {
     expect(r.session.state, TakeState.listening);
     expect(r.session.current!.index, 7);
     expect(r.session.saved, 3);
-    expect(r.session.runNote, 'Zapisano w całości: 3 kwestie');
+    expect(r.session.runSpoken, 'Zapisano w całości: 3 kwestie');
     await r.session.stop();
     await walk;
   });
@@ -210,7 +210,7 @@ void main() {
     await _settle();
     expect(r.session.state, TakeState.listening);
     expect(r.session.current!.index, 2);
-    expect(r.session.runNote, 'Nie nagrano w całości: brak mikrofonu');
+    expect(r.session.runSpoken, 'Nie nagrano w całości: brak mikrofonu');
     await r.session.stop();
     await walk;
   });

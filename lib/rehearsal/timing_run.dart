@@ -25,7 +25,7 @@ extension WholeRun on TimingSession {
   }
 
   /// Outcome of the latest whole-run take.
-  String? get runNote => runTake?.note;
+  String? get runSpoken => runTake?.spoken;
 
   /// The run being recorded whole.
   List<ScriptLine>? get runLines => runTake?.lines;
@@ -67,7 +67,8 @@ extension WholeRun on TimingSession {
     }
     saved += slices.length;
     lastTake = lastPause = lastLine = null;
-    take.note = 'Zapisano w całości: ${linesLabel(slices.length)}';
+    final spoken = 'Zapisano w całości: ${linesLabel(slices.length)}';
+    take.spoken = spoken;
     position += take.lines.length;
   }
 }

@@ -178,8 +178,8 @@ class _TimingSessionScreenState extends State<TimingSessionScreen> {
         ),
         ?runOffer(s),
       ],
-      if (s.runNote case final note?)
-        statusGlyph(context, note, ok: !note.startsWith('Nie ')),
+      if (s.runSpoken case final spoken?)
+        statusGlyph(context, spoken, ok: !spoken.startsWith('Nie ')),
       ?savedView(s),
       if (s.state == TakeState.skipped) ...skippedViews(s),
       const SizedBox(height: AppSpacing.lg),

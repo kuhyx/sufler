@@ -82,7 +82,7 @@ class _CorrectionScreenState extends State<CorrectionScreen> {
         roles: renameRole(p.roles, from: pick.from, into: pick.into),
       ),
     );
-    if (mounted) showDone(context, 'Postacie scalone');
+    if (mounted) showDone(context, spoken: 'Postacie scalone');
   }
 
   @override

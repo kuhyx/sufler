@@ -9,3 +9,7 @@ kind = "tool"
 build = "scripts/build_site_app.sh"
 dist = "build/site"
 limits = "Voices are the browser's own; no rendered voices, no speech recognition, no Google Docs import; Claude questions are copied out and pasted back."
+
+[one_word]
+content = ["tts/sufler_tts/explain.py", "tts/sufler_tts/sttcheck.py"]
+reason = "a prompt for the model and the test data of the speech check, never on a screen"

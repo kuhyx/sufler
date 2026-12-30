@@ -66,12 +66,12 @@ class SettingsCard extends StatelessWidget {
               Icons.visibility,
               semanticLabel: 'Pokaż tekst partnerów',
             ),
-            info: 'domyślnie tylko kto mówi — na scenie nie masz ich tekstu',
+            spoken: 'domyślnie tylko kto mówi — na scenie nie masz ich tekstu',
             value: s.partnerText,
             onChanged: (v) => onSettings(s.copyWith(partnerText: v)),
           ),
           const SizedBox(height: AppSpacing.sm),
-          const IconHeader(Icons.text_fields, 'Tekst mojej kwestii'),
+          const IconHeader(Icons.text_fields, spoken: 'Tekst mojej kwestii'),
           const SizedBox(height: AppSpacing.xs),
           SegmentedButton<TextVisibility>(
             segments: const [
@@ -107,7 +107,8 @@ class SettingsCard extends StatelessWidget {
               Icons.mic,
               semanticLabel: 'Słuchaj mnie (mikrofon)',
             ),
-            info: 'kończy kwestię, gdy przestaniesz mówić, i podpowiada ocenę',
+            spoken:
+                'kończy kwestię, gdy przestaniesz mówić, i podpowiada ocenę',
             value: s.listen,
             onChanged: (v) => onSettings(s.copyWith(listen: v)),
           ),
@@ -117,7 +118,7 @@ class SettingsCard extends StatelessWidget {
               Icons.play_circle,
               semanticLabel: 'Piosenki i monologi w całości',
             ),
-            info:
+            spoken:
                 'piosenkę lub ≥ 3 kwestie z rzędu mówisz naraz i oceniasz raz; '
                 'cudze piosenki grają jako jeden krok',
             value: s.wholeRuns,

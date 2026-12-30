@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 /// is the old heading, read aloud only (textgate).
 class IconHeader extends StatelessWidget {
   /// Header glyph [icon] with screen-reader name [spoken].
-  const new(this.icon, this.spoken, {super.key});
+  const new(this.icon, {required this.spoken, super.key});
 
   /// The glyph.
   final IconData icon;

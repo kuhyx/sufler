@@ -59,14 +59,14 @@ class _Tile extends StatelessWidget {
     required this.title,
     required this.body,
     required this.onTap,
-    required this.info,
+    required this.spoken,
     this.leading,
   });
 
   final Widget title;
   final Widget body;
   final VoidCallback? onTap;
-  final String? info;
+  final String? spoken;
   final Widget? leading;
 
   @override
@@ -77,7 +77,7 @@ class _Tile extends StatelessWidget {
       padding: EdgeInsets.zero,
       // The explanation is spoken only (textgate): a hint, never painted.
       child: Semantics(
-        hint: info,
+        hint: spoken,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: _tileHeight),
           child: Padding(
@@ -107,14 +107,14 @@ class _Tile extends StatelessWidget {
 }
 
 /// A square-ish tile for an on/off option: the title and its switch. A
-/// long press explains it ([info]); a null [onChanged] disables it.
+/// screen reader hears [spoken]; a null [onChanged] disables it.
 class ToggleTile extends StatelessWidget implements OptionTile {
   /// Creates the tile.
   const new({
     required this.title,
     required this.value,
     required this.onChanged,
-    this.info,
+    this.spoken,
     super.key,
   });
 
@@ -128,25 +128,25 @@ class ToggleTile extends StatelessWidget implements OptionTile {
   final ValueChanged<bool>? onChanged;
 
   /// Longer explanation, spoken only (screen-reader hint).
-  final String? info;
+  final String? spoken;
 
   @override
   Widget build(BuildContext context) => _Tile(
     title: title,
-    info: info,
+    spoken: spoken,
     onTap: onChanged == null ? null : () => onChanged!(!value),
     body: Switch(value: value, onChanged: onChanged),
   );
 }
 
-/// A tile that runs one action when tapped; [info] opens on long press.
+/// A tile that runs one action when tapped; [spoken] is its screen-reader hint.
 class ActionTile extends StatelessWidget implements OptionTile {
   /// Creates the tile.
   const new({
     required this.icon,
     required this.title,
     required this.onTap,
-    this.info,
+    this.spoken,
     super.key,
   });
 
@@ -160,7 +160,7 @@ class ActionTile extends StatelessWidget implements OptionTile {
   final VoidCallback? onTap;
 
   /// Longer explanation, spoken only (screen-reader hint).
-  final String? info;
+  final String? spoken;
 
   @override
   Widget build(BuildContext context) {
@@ -170,7 +170,7 @@ class ActionTile extends StatelessWidget implements OptionTile {
       opacity: enabled ? 1 : 0.5,
       child: _Tile(
         title: title,
-        info: info,
+        spoken: spoken,
         onTap: onTap,
         leading: Icon(icon, color: theme.colorScheme.primary),
         body: const SizedBox.shrink(),

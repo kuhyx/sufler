@@ -60,7 +60,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
       final note = await storeImport(_services, got.script, bytes: got.bytes);
       await _reload();
       if (!mounted) return;
-      if (note != null) showDone(context, note);
+      if (note != null) showDone(context, spoken: note);
       await _open(got.script.id);
     } on Object catch (e) {
       if (mounted) showFailure(context, 'Import nie powiódł się: $e');
@@ -116,7 +116,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
   Future<void> _enableBackup(BackupGate backup) async {
     final restored = await backup.enable();
     await _reload();
-    if (restored > 0 && mounted) showDone(context, 'Przywrócono: $restored');
+    if (restored > 0 && mounted) {
+      showDone(context, spoken: 'Przywrócono: $restored');
+    }
   }
 
   Future<void> _open(String id) async {

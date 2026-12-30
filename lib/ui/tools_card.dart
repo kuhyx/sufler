@@ -67,32 +67,36 @@ class _ToolsCardState extends State<ToolsCard> {
 
   Services get _svc => ServicesScope.of(context);
 
-  Future<void> _guard(String what, Future<void> Function() body) async {
+  Future<void> _guard(
+    Future<void> Function() body, {
+    required String spoken,
+  }) async {
     try {
       await body();
     } on Object catch (e) {
       final why = e is FormatException ? e.message : '$e';
-      if (mounted) showFailure(context, '$what: $why');
+      if (mounted) showFailure(context, '$spoken: $why');
     }
   }
 
-  Future<void> _exportAnki() => _guard('Eksport nie powiódł się', () async {
-    if (widget.roles.isEmpty) {
-      showFailure(context, 'Wybierz co najmniej jedną rolę');
-      return;
-    }
-    final bytes = await _svc.exportApkg(
-      widget.script,
-      widget.roles,
-      audio: widget.pack,
-      notes: widget.notes,
-    );
-    await _svc.files.save(
-      '${widget.script.title}.apkg',
-      bytes,
-      'application/octet-stream',
-    );
-  });
+  Future<void> _exportAnki() =>
+      _guard(spoken: 'Eksport nie powiódł się', () async {
+        if (widget.roles.isEmpty) {
+          showFailure(context, 'Wybierz co najmniej jedną rolę');
+          return;
+        }
+        final bytes = await _svc.exportApkg(
+          widget.script,
+          widget.roles,
+          audio: widget.pack,
+          notes: widget.notes,
+        );
+        await _svc.files.save(
+          '${widget.script.title}.apkg',
+          bytes,
+          'application/octet-stream',
+        );
+      });
 
   Future<void> _store(AudioPack pack, {Uint8List? zip}) async {
     final checked = checkPack(widget.script, pack);
@@ -103,24 +107,27 @@ class _ToolsCardState extends State<ToolsCard> {
     );
     widget.onPack(pack);
     if (!mounted) return;
-    showDone(context, 'Głosy zapisane (${pack.length} kwestii)');
+    showDone(context, spoken: 'Głosy zapisane (${pack.length} kwestii)');
     if (checked.message != null) showFailure(context, checked.message!);
   }
 
-  Future<void> _render() => _guard('Generowanie nie powiodło się', () async {
-    setState(() => _progress = (done: 0, total: 0));
-    try {
-      await for (final p in _svc.renderPack(widget.script)) {
-        if (mounted) setState(() => _progress = (done: p.done, total: p.total));
-        final pack = p.pack;
-        if (pack != null) await _store(pack);
-      }
-    } finally {
-      if (mounted) setState(() => _progress = null);
-    }
-  });
+  Future<void> _render() =>
+      _guard(spoken: 'Generowanie nie powiodło się', () async {
+        setState(() => _progress = (done: 0, total: 0));
+        try {
+          await for (final p in _svc.renderPack(widget.script)) {
+            if (mounted) {
+              setState(() => _progress = (done: p.done, total: p.total));
+            }
+            final pack = p.pack;
+            if (pack != null) await _store(pack);
+          }
+        } finally {
+          if (mounted) setState(() => _progress = null);
+        }
+      });
 
-  Future<void> _importPack() => _guard('Zła paczka audio', () async {
+  Future<void> _importPack() => _guard(spoken: 'Zła paczka audio', () async {
     final file = await _svc.files.pick(['zip']);
     if (file == null) return;
     final pack = AudioPack.fromZip(file.bytes);
@@ -146,7 +153,7 @@ class _ToolsCardState extends State<ToolsCard> {
               Icons.refresh,
               semanticLabel: 'Odśwież parsowanie: wskaż plik',
             ),
-            info:
+            spoken:
                 'skrypt ma starszą wersję parsowania; czasy, nagrania i oceny '
                 'zostaną',
             onTap: refresh,

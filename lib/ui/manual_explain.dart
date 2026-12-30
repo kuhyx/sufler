@@ -52,29 +52,34 @@ class _ManualExplainState extends State<ManualExplain> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text(
-          'Pytanie skopiowane. Wklej je w swoim czacie z AI, '
-          'a odpowiedź wklej tutaj.',
-        ),
-        TextButton.icon(
-          key: const Key('lookup-copy'),
-          onPressed: _copy,
-          icon: const Icon(Icons.copy),
-          label: const Text('Kopiuj ponownie'),
+        // The question is on the clipboard from the start: the tick says so,
+        // the field below takes the chat's answer.
+        AppTip(
+          word: 'Kopiuj',
+          demo: AppDemo.copy,
+          child: TextButton.icon(
+            key: const Key('lookup-copy'),
+            onPressed: _copy,
+            icon: const Icon(Icons.check),
+            label: const Text('Skopiowane'),
+          ),
         ),
         TextField(
           key: const Key('lookup-paste'),
           controller: _answer,
           minLines: 3,
           maxLines: 8,
-          decoration: const InputDecoration(labelText: 'Odpowiedź'),
+          decoration: const InputDecoration(
+            labelText: 'Odpowiedź',
+            prefixIcon: Icon(Icons.content_paste),
+          ),
         ),
         const SizedBox(height: AppSpacing.sm),
         FilledButton.icon(
           key: const Key('lookup-keep'),
           onPressed: _keep,
           icon: const Icon(Icons.check),
-          label: const Text('Zapisz notatkę'),
+          label: const Text('Zapisz'),
         ),
         SizedBox(height: MediaQuery.viewInsetsOf(context).bottom),
       ],

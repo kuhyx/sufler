@@ -61,14 +61,6 @@ class RehearsalHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = session;
-    final parts = [
-      'Przebieg ${s.pass}',
-      if (s.phase != Phase.finished)
-        'kwestia ${s.position + 1}/${s.cues.length}',
-      if (s.loop) 'czyste z rzędu ${s.cleanStreak}/${s.cleanTarget}',
-      if (s.history.isNotEmpty && s.phase != Phase.finished)
-        'ostatni wynik ${s.history.last}',
-    ];
     final small = Theme.of(context).textTheme.bodySmall;
     final color = Theme.of(context).colorScheme.onSurfaceVariant;
     // Glyph + number pairs; the old words stay the spoken label.
@@ -81,7 +73,14 @@ class RehearsalHeader extends StatelessWidget {
       ],
     );
     return Spoken(
-      semanticLabel: parts.join(' · '),
+      semanticLabel: [
+        'Przebieg ${s.pass}',
+        if (s.phase != Phase.finished)
+          'kwestia ${s.position + 1}/${s.cues.length}',
+        if (s.loop) 'czyste z rzędu ${s.cleanStreak}/${s.cleanTarget}',
+        if (s.history.isNotEmpty && s.phase != Phase.finished)
+          'ostatni wynik ${s.history.last}',
+      ].join(' · '),
       child: Wrap(
         key: const Key('rehearsal-header'),
         spacing: AppSpacing.md,

@@ -9,7 +9,7 @@ void showFailure(BuildContext context, String spoken) =>
     showMark(context, _mark(Icons.error_outline, spoken), error: true);
 
 /// A success: check glyph on the neutral bar; [spoken] is read aloud only.
-void showDone(BuildContext context, String spoken) =>
+void showDone(BuildContext context, {required String spoken}) =>
     showMark(context, _mark(Icons.check_circle_outline, spoken));
 
 // The row keeps the glyph at the bar's start at its own size.

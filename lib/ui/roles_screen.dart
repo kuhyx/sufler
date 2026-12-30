@@ -97,7 +97,7 @@ class _RolesScreenState extends State<RolesScreen> {
         .where((o) => !o.role.isSong && !ensembles.contains(o.role));
     final suggested = suggestedGroups(_groups, _characters);
     return [
-      const IconHeader(Icons.person_outline, 'Twoje role'),
+      const IconHeader(Icons.person_outline, spoken: 'Twoje role'),
       const SizedBox(height: AppSpacing.sm),
       Wrap(
         spacing: AppSpacing.sm,
@@ -113,12 +113,12 @@ class _RolesScreenState extends State<RolesScreen> {
       ),
       if (_groups.isNotEmpty) ...[
         const SizedBox(height: AppSpacing.lg),
-        const IconHeader(Icons.groups_outlined, 'Grupy'),
+        const IconHeader(Icons.groups_outlined, spoken: 'Grupy'),
         for (final g in _groups) _group(s, g, suggested: suggested),
       ],
       if (s.songs.isNotEmpty) ...[
         const SizedBox(height: AppSpacing.lg),
-        const IconHeader(Icons.music_note_outlined, 'Piosenki'),
+        const IconHeader(Icons.music_note_outlined, spoken: 'Piosenki'),
         for (final song in s.songs) _song(s, song),
       ],
       const SizedBox(height: AppSpacing.lg),
