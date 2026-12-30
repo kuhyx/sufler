@@ -38,10 +38,10 @@ pubspec_version() {
 }
 
 build_web() {
-    echo "==> flutter build web --release --no-web-resources-cdn"
+    echo "==> flutter build web --release --no-web-resources-cdn --no-wasm-dry-run"
     # --no-web-resources-cdn: CanvasKit ships in the bundle, so the app
     # starts offline (the default loads it from www.gstatic.com).
-    (cd "$REPO_DIR" && flutter build web --release --no-web-resources-cdn)
+    (cd "$REPO_DIR" && flutter build web --release --no-web-resources-cdn --no-wasm-dry-run)
 }
 
 build_cli() {
