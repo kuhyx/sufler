@@ -207,11 +207,11 @@ packages:
     dependency: "direct main"
     description:
       path: design_system
-      ref: "design_system-v0.10.0"
-      resolved-ref: "294c511b0e5a22bdf6b9b234dc4af1388628604b"
+      ref: "design_system-v0.10.1"
+      resolved-ref: "97247949ad082e2e4eaf8250df848fd11632728d"
       url: "https://github.com/kuhyx/utils"
     source: git
-    version: "0.10.0"
+    version: "0.10.1"
   fake_async:
     dependency: "direct dev"
     description:
@@ -485,11 +485,11 @@ packages:
     dependency: "direct main"
     description:
       path: "kuhy_credit/flutter"
-      ref: "kuhy-credit-v0.4.8"
-      resolved-ref: "294c511b0e5a22bdf6b9b234dc4af1388628604b"
+      ref: "kuhy-credit-v0.4.9"
+      resolved-ref: "97247949ad082e2e4eaf8250df848fd11632728d"
       url: "https://github.com/kuhyx/utils"
     source: git
-    version: "0.4.8"
+    version: "0.4.9"
   leak_tracker:
     dependency: transitive
     description:
@@ -686,11 +686,11 @@ packages:
     dependency: "direct main"
     description:
       path: phone_claude
-      ref: "phone_claude-v0.1.5"
-      resolved-ref: "294c511b0e5a22bdf6b9b234dc4af1388628604b"
+      ref: "phone_claude-v0.1.6"
+      resolved-ref: "97247949ad082e2e4eaf8250df848fd11632728d"
       url: "https://github.com/kuhyx/utils"
     source: git
-    version: "0.1.5"
+    version: "0.1.6"
   platform:
     dependency: transitive
     description:
@@ -916,10 +916,10 @@ packages:
     dependency: "direct main"
     description:
       name: sqlite3
-      sha256: "6739b101e64a0e7c882e64aae4bbba985a655a59cbb0fac7d67765e29ae35e24"
+      sha256: ee2510857ac90734df2daed5cf662f75214f5261fb7d18bdc78239e8ec6578d3
       url: "https://pub.dev"
     source: hosted
-    version: "3.9.4"
+    version: "3.9.5"
   stack_trace:
     dependency: transitive
     description:
