@@ -70,7 +70,7 @@ class _ImportPanelState extends State<ImportPanel> {
           label: const SizedBox.shrink(),
         ),
       ],
-      if (widget.busy) const LinearProgressIndicator(),
+      if (widget.busy) const AppProgress(),
     ],
   );
 }
