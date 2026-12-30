@@ -41,14 +41,18 @@ class _LineEditDialogState extends State<LineEditDialog> {
         children: [
           Text(widget.line.text),
           const SizedBox(height: AppSpacing.md),
-          AppMenuField<LineKind>(
-            key: const Key('kind'),
-            initialValue: _kind,
-            items: [
-              for (final k in LineKind.values)
-                DropdownMenuItem(value: k, child: kindGlyph(k)),
-            ],
-            onChanged: (k) => setState(() => _kind = k ?? _kind),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: AppMenuField<LineKind>(
+              key: const Key('kind'),
+              tooltip: 'Rodzaj',
+              initialValue: _kind,
+              items: [
+                for (final k in LineKind.values)
+                  DropdownMenuItem(value: k, child: kindGlyph(k)),
+              ],
+              onChanged: (k) => setState(() => _kind = k ?? _kind),
+            ),
           ),
           const SizedBox(height: AppSpacing.md),
           const Icon(Icons.person, semanticLabel: 'Mówią'),
@@ -105,16 +109,19 @@ class _MergeDialogState extends State<MergeDialog> {
   late String _from = widget.script.characters.last.id;
   late String _into = widget.script.characters.first.id;
 
-  AppMenuField<String> _pick(Key key, String value, ValueChanged<String> on) =>
-      AppMenuField<String>(
-        key: key,
-        initialValue: value,
-        items: [
-          for (final c in widget.script.characters)
-            DropdownMenuItem(value: c.id, child: Text(c.name)),
-        ],
-        onChanged: (v) => setState(() => on(v ?? value)),
-      );
+  Widget _pick(Key key, String value, ValueChanged<String> on) => Align(
+    alignment: Alignment.centerLeft,
+    child: AppMenuField<String>(
+      key: key,
+      tooltip: 'Postać',
+      initialValue: value,
+      items: [
+        for (final c in widget.script.characters)
+          DropdownMenuItem(value: c.id, child: Text(c.name)),
+      ],
+      onChanged: (v) => setState(() => on(v ?? value)),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) => AlertDialog(

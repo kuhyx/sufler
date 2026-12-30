@@ -141,7 +141,7 @@ class _TimingScreenState extends State<TimingScreen> {
         title: const Icon(Icons.timelapse, semanticLabel: 'Czasy i nagrania'),
       ),
       body: s == null
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(child: AppProgress())
           : Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: kProseMaxWidth),

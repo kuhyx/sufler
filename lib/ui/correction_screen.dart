@@ -105,7 +105,7 @@ class _CorrectionScreenState extends State<CorrectionScreen> {
         ],
       ),
       body: s == null
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(child: AppProgress())
           : Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: kProseMaxWidth),

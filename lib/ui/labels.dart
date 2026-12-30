@@ -37,10 +37,10 @@ String plural(int n, String one, String few, String many) {
   return ten >= 2 && ten <= 4 && (hundred < 12 || hundred > 14) ? few : many;
 }
 
-/// Option-tab groups ("Ustawienia próby" and "Narzędzia" chips).
+/// Option-tab groups ("Próba" and "Narzędzia" chips).
 const String groupTempoText = 'Tempo i tekst';
 
-/// "Ustawienia próby": the learning-mode toggles.
+/// "Próba": the learning-mode toggles.
 const String groupModes = 'Tryby nauki';
 
 /// "Narzędzia": parse, corrections, timings, Anki.

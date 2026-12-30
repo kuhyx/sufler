@@ -204,7 +204,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
     children: [
       if (_busy) const LinearProgressIndicator(),
       if (scripts == null)
-        const Center(child: CircularProgressIndicator())
+        const Center(child: AppProgress())
       else ...[
         Icon(
           key: const Key('library-empty'),

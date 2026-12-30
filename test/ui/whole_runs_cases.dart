@@ -68,7 +68,7 @@ void main() {
     tester,
   ) async {
     final rig = await _hub(tester, 'runs-setting');
-    await openTab(tester, 'Ustawienia próby');
+    await openTab(tester, 'Próba');
     await openSegment(tester, groupModes);
     final toggle = find.byKey(const Key('whole-runs'));
     await tester.ensureVisible(toggle);

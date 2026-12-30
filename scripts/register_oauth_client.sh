@@ -82,7 +82,7 @@ verify_on_phone() {
         step "phone not attached; reconnect it and rerun with --verify-only"
         return 1
     fi
-    step "Open a script, tab 'Ustawienia próby', scroll to 'Połącz z PC'."
+    step "Open a script, tab 'Próba', scroll to 'Połącz z PC'."
     read -rp "   Enter when that tile is on screen: " _
     local dump
     dump="$(mktemp --suffix=.xml)"

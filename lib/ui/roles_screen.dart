@@ -78,7 +78,7 @@ class _RolesScreenState extends State<RolesScreen> {
     return Scaffold(
       appBar: AppBar(),
       body: s == null
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(child: AppProgress())
           : Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: kProseMaxWidth),

@@ -75,13 +75,7 @@ class _PcSessionTileState extends State<PcSessionTile> {
     final subtitle = switch (signedIn) {
       null => const Align(
         alignment: AlignmentDirectional.centerStart,
-        child: SizedBox.square(
-          dimension: 16,
-          child: CircularProgressIndicator(
-            strokeWidth: 2,
-            semanticsLabel: 'Sprawdzam…',
-          ),
-        ),
+        child: AppProgress.small(semanticsLabel: 'Sprawdzam…'),
       ),
       true => Icon(
         Icons.cloud_done_outlined,

@@ -43,7 +43,7 @@ void main() {
     expectNoWords('delete confirmation', titles);
   });
 
-  for (final tab in ['Sceny', 'Piosenki', 'Ustawienia próby', 'Narzędzia']) {
+  for (final tab in ['Sceny', 'Piosenki', 'Próba', 'Narzędzia']) {
     testWidgets('hub tab $tab', (tester) async {
       tester.usePhone();
       await openHub(

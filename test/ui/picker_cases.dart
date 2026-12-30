@@ -33,7 +33,7 @@ void main() {
     await tester.tapVisible(bySpoken('Narastająco…'));
     await tester.tap(find.byKey(const Key('cumulative-from')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Scena 2').last);
+    await tester.tap(find.widgetWithText(MenuItemButton, 'Scena 2'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Koniec!'));
     await tester.pump();

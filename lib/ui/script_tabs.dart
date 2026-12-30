@@ -11,7 +11,7 @@ import 'package:sufler/ui/scenes_header.dart';
 import 'package:sufler/ui/sections_tab.dart';
 import 'package:sufler/ui/tools_tab.dart';
 
-/// The script hub's tabs: "Sceny", "Piosenki", "Ustawienia próby",
+/// The script hub's tabs: "Sceny", "Piosenki", "Próba",
 /// "Narzędzia". A bottom navigation bar on a phone, a side rail on a wide
 /// desktop window.
 class ScriptTabs extends StatefulWidget {
@@ -92,11 +92,11 @@ class ScriptTabs extends StatefulWidget {
   State<ScriptTabs> createState() => _ScriptTabsState();
 }
 
-const List<({String semanticLabel, IconData icon})> _tabs = [
-  (semanticLabel: 'Sceny', icon: Icons.theaters),
-  (semanticLabel: 'Piosenki', icon: Icons.music_note),
-  (semanticLabel: 'Ustawienia próby', icon: Icons.tune),
-  (semanticLabel: 'Narzędzia', icon: Icons.build_outlined),
+const List<({String name, IconData icon})> _tabs = [
+  (name: 'Sceny', icon: Icons.theaters),
+  (name: 'Piosenki', icon: Icons.music_note),
+  (name: 'Próba', icon: Icons.tune),
+  (name: 'Narzędzia', icon: Icons.build_outlined),
 ];
 
 class _ScriptTabsState extends State<ScriptTabs> {
@@ -150,6 +150,10 @@ class _ScriptTabsState extends State<ScriptTabs> {
       ],
     );
     void go(int i) => setState(() => _tab = i);
+    final places = [
+      for (final t in _tabs)
+        NavigationDestination(icon: Icon(t.icon), label: t.name, tooltip: ''),
+    ];
     if (!wide) {
       return Scaffold(
         appBar: appBar,
@@ -160,35 +164,19 @@ class _ScriptTabsState extends State<ScriptTabs> {
           selectedIndex: _tab,
           onDestinationSelected: go,
           labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
-          destinations: [
-            for (final t in _tabs)
-              NavigationDestination(
-                icon: Icon(t.icon),
-                label: t.semanticLabel,
-                tooltip: '',
-              ),
-          ],
+          destinations: places,
         ),
       );
     }
     return Scaffold(
       appBar: appBar,
-      body: Row(
+      body: Column(
         children: [
-          NavigationRail(
+          AppPlaces(
             selectedIndex: _tab,
             onDestinationSelected: go,
-            labelType: NavigationRailLabelType.none,
-            destinations: [
-              for (final t in _tabs)
-                NavigationRailDestination(
-                  icon: Icon(t.icon),
-                  // labelType none: the rail keeps this for semantics only.
-                  label: Text(t.semanticLabel),
-                ),
-            ],
+            destinations: places,
           ),
-          const VerticalDivider(width: 1),
           Expanded(child: _page(_tab)),
         ],
       ),

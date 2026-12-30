@@ -109,7 +109,7 @@ class _LookupSheetState extends State<LookupSheet> {
         ],
       );
     }
-    return const Center(child: CircularProgressIndicator());
+    return const Center(child: AppProgress());
   }
 
   @override

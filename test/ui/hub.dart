@@ -1,3 +1,4 @@
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sufler/model/role.dart';
@@ -17,13 +18,13 @@ Future<void> leaveRehearsal(WidgetTester tester) async {
 }
 
 /// Switches the script hub to tab [label] ("Sceny", "Piosenki",
-/// "Ustawienia próby", "Narzędzia").
+/// "Próba", "Narzędzia").
 ///
 /// The labels are spoken-only (never painted, so not tappable): find the
 /// destination's index by its label and tap its icon instead.
 Future<void> openTab(WidgetTester tester, String label) async {
-  final rail = find.byType(NavigationRail);
-  final nav = rail.evaluate().isNotEmpty ? rail : find.byType(NavigationBar);
+  final top = find.byType(AppPlaces);
+  final nav = top.evaluate().isNotEmpty ? top : find.byType(NavigationBar);
   final labels = find
       .descendant(
         of: nav,

@@ -12,7 +12,7 @@ import 'options_nav.dart';
 /// Each tab's segment chips and what each segment must still hold: nothing
 /// from the old lists is dropped, it moves under one chip.
 const _segments = {
-  'Ustawienia próby': {
+  'Próba': {
     'Tempo i tekst': ['Tempo', 'Pokaż tekst partnerów', 'Nauka', 'Czytanie'],
     'Tryby nauki': [
       'Oceniaj się ✓/✗',

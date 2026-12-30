@@ -150,16 +150,17 @@ line of the script, an explanation or a clip:
   No config or no session: the service logs `relay off: <why> (HTTP only)`
   and serves HTTP as before. `SUFLER_RELAY=0` turns the relay off.
   The device id is `~/.local/share/sufler/device_id` (crdt_sync format).
-- Phone: Ustawienia próby -> "Połącz z PC" (also offered on the first
-  request): Google sign-in with the project's Web client id as audience,
-  the expected-uid guard, the refresh token in the Android keystore
-  (`flutter_secure_storage`), as tutor's app does. Through
-  kuhy's `google_account_token` plugin (AccountManager, no Play Services
-  SDK in the APK); off Android it returns null, so the desktop build
-  starts offline and never signs in. Needs the Android OAuth
-  client for `com.kuhy.sufler` + the release SHA-1:
-  `scripts/register_oauth_client.sh` (no Google API exists for it).
-  The device id is a uuid4 in the app's store (`device/id`).
+- On the phone, `Próba` -> `Połącz z PC` starts the sign-in.
+  The first call to the PC starts it too.
+  It asks Google for a key for the `Web client id`.
+  The app takes only one `uid`.
+  `flutter_secure_storage` keeps the `refresh token` in the `keystore`.
+  `google_account_token` reads the Google `account` on the phone.
+  So the app needs no `Play Services`.
+  On a PC it gives nothing, so the app does not sign in.
+  Google must know `com.kuhy.sufler` and its `SHA-1`.
+  You set that by hand with `scripts/register_oauth_client.sh`.
+  The app keeps its own name in `device/id`.
 - Build: the Firebase identifiers are compiled from the gitignored
   `lib/assist/firebase_local.dart`; write it with
   `dart run tool/write_firebase_config.dart` (CI: `--placeholder`, the

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sufler/audio/audio_pack.dart';
 import 'package:sufler/audio/pack_check.dart';
@@ -217,7 +218,7 @@ class _ScriptScreenState extends State<ScriptScreen> {
     if (script == null) {
       return Scaffold(
         appBar: AppBar(),
-        body: const Center(child: CircularProgressIndicator()),
+        body: const Center(child: AppProgress()),
       );
     }
     return ScriptTabs(

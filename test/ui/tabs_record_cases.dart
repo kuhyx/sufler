@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sufler/model/role.dart';
@@ -28,7 +29,7 @@ void main() {
     tester.usePhone();
     await openHub(tester, 'tabs', roles: _wolf);
     expect(find.byType(NavigationBar), findsOneWidget);
-    expect(find.byType(NavigationRail), findsNothing);
+    expect(find.byType(AppPlaces), findsNothing);
     expect(find.text('Scena 2'), findsOneWidget);
     expect(bySpoken(groupTempoText), findsNothing);
     await openTab(tester, 'Piosenki');
@@ -42,18 +43,18 @@ void main() {
       findsOneWidget,
     );
     await closeSectionDetails(tester);
-    await openTab(tester, 'Ustawienia próby');
+    await openTab(tester, 'Próba');
     expect(bySpoken(groupTempoText), findsOneWidget);
     await openTab(tester, 'Narzędzia');
     expect(bySpoken('Eksportuj talię Anki'), findsOneWidget);
   });
 
-  testWidgets('desktop: a side rail instead', (tester) async {
+  testWidgets('desktop: the tabs are at the top instead', (tester) async {
     tester.useDesktop();
     await openHub(tester, 'tabs-wide', roles: _wolf);
-    expect(find.byType(NavigationRail), findsOneWidget);
+    expect(find.byType(AppPlaces), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
-    await openTab(tester, 'Ustawienia próby');
+    await openTab(tester, 'Próba');
     expect(bySpoken(groupTempoText), findsOneWidget);
   });
 

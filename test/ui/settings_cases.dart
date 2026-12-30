@@ -25,7 +25,7 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
 
-    await openTab(tester, 'Ustawienia próby');
+    await openTab(tester, 'Próba');
     await openSegment(tester, groupModes);
     await tester.tapVisible(bySpoken('Powtarzaj do skutku'));
     await tester.tapVisible(bySpoken('Więcej przebiegów'));
@@ -65,7 +65,7 @@ void main() {
     tester,
   ) async {
     tester.usePhone();
-    await openHub(tester, 'tile-info', tab: 'Ustawienia próby');
+    await openHub(tester, 'tile-info', tab: 'Próba');
     await openSegment(tester, groupModes);
     expect(
       find.byWidgetPredicate(
@@ -80,7 +80,7 @@ void main() {
 
   testWidgets('speed slider persists per script', (tester) async {
     tester.useDesktop();
-    final rig = await openHub(tester, 'speed', tab: 'Ustawienia próby');
+    final rig = await openHub(tester, 'speed', tab: 'Próba');
     await tester.ensureVisible(find.byType(Slider));
     await tester.drag(find.byType(Slider), const Offset(400, 0));
     await tester.pumpAndSettle();
