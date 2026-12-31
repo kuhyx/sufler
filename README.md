@@ -1,5 +1,8 @@
 # The `sufler` app helps you learn your lines
 
+**We do not use this app now (`2026-12-31`).**
+You can read this repo, but no one works on it.
+
 This app helps you learn your lines.
 You give the app a play as a PDF, `DOCX`, `ODT`, or `TXT` file.
 The app also takes a Google Docs link.
